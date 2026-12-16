@@ -1,5 +1,6 @@
 using ClasicosMenteActiva.core;
 using Godot;
+// PaletteTokens: palette bridge (core/PaletteTokens.cs)
 
 /// <summary>Contexto de uso de un botón; ajusta tipografía, tamaño y márgenes.</summary>
 public enum PixelButtonVariant
@@ -162,7 +163,7 @@ public static class PixelButtonStyle
         var style = new StyleBoxFlat
         {
             BgColor = state == PixelButtonState.Focus
-                ? new Color(0, 0, 0, 0)
+                ? PaletteTokens.Transparent()
                 : PixelStyles.Opaque(fill),
             BorderColor = PixelStyles.Opaque(state == PixelButtonState.Focus
                 ? PixelStyles.TextColor(theme.BackgroundColor)

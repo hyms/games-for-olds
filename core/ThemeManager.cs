@@ -52,6 +52,25 @@ public partial class ThemeManager : Node
         }
 
         CurrentThemeData = GetThemeData(CurrentTheme);
+        ApplyRuntimeTheme(CurrentTheme, "");
+    }
+
+    /// <summary>Builds the single runtime Theme through core/theme/style_factory.gd (Palette tokens only).</summary>
+    public Theme BuildTheme(string themeId = "classic", string scope = "")
+    {
+        var script = GD.Load<GDScript>("res://core/theme/style_factory.gd");
+        var factory = script.New().AsGodotObject();
+        var result = factory.Call("build_theme", themeId, scope);
+        var theme = result.AsGodotObject() as Theme;
+        factory.Free();
+        return theme;
+    }
+
+    private void ApplyRuntimeTheme(string themeId, string scope)
+    {
+        if (!IsInsideTree()) return;
+        var theme = BuildTheme(themeId, scope);
+        if (theme != null) GetTree().Root.Theme = theme;
     }
 
     /// <summary>Devuelve los datos de tema para un id dado, o el tema por defecto si no se encuentra.</summary>
@@ -68,57 +87,57 @@ public partial class ThemeManager : Node
     static ThemeData ClassicTheme() => new ThemeData
     {
         ThemeId = "classic",
-        BackgroundColor = Color.FromHtml("#FFFFFF"),
-        HeaderBannerColor = Color.FromHtml("#A0BFC7"),
-        SubheaderBannerColor = Color.FromHtml("#477987"),
-        CellIdleBackgroundColor = Color.FromHtml("#F1EDE1"), // WS-Celda (rev. 1.1)
-        CellIdleBorderColor = Color.FromHtml("#A17A5B"), // WS-Fondo (rev. 1.1)
-        CellIdleTextColor = Color.FromHtml("#101010"),
-        CellFoundBackgroundColor = Color.FromHtml("#FD6D52"), // WS-Acento (rev. 1.1)
-        CellFoundTextColor = Color.FromHtml("#101010"),
-        FooterTextColor = Color.FromHtml("#101010"),
-        FooterStrikethroughColor = Color.FromHtml("#9B4E48"), // WS-Tachado (rev. 1.1)
-        CelebrationRed = Color.FromHtml("#B45252"),
-        WSFondo = Color.FromHtml("#A17A5B"),
-        WSMaderaBorde = Color.FromHtml("#3A2A1E"),
-        WSCrema = Color.FromHtml("#EDE19E"),
-        WSCremaBorde = Color.FromHtml("#C4B476"),
-        WSCremaSuave = Color.FromHtml("#F1EFE2"),
-        WSCelda = Color.FromHtml("#F1EDE1"),
-        WSAcento = Color.FromHtml("#FD6D52"),
-        WSEncontradoBorde = Color.FromHtml("#8E3B33"),
-        WSCeldaAviso = Color.FromHtml("#B07259"),
-        WSCianTitulo = Color.FromHtml("#65B9C4"),
-        WSMaderaSombra = Color.FromHtml("#2E1D12"),
-        WSTachado = Color.FromHtml("#9B4E48")
+        BackgroundColor = PaletteTokens.G("fondo"),
+        HeaderBannerColor = PaletteTokens.G("placa_header"),
+        SubheaderBannerColor = PaletteTokens.G("tinta"),
+        CellIdleBackgroundColor = PaletteTokens.Ws("celda"), // WS-Celda (rev. 1.1)
+        CellIdleBorderColor = PaletteTokens.Ws("fondo"), // WS-Fondo (rev. 1.1)
+        CellIdleTextColor = PaletteTokens.G("text_dark"),
+        CellFoundBackgroundColor = PaletteTokens.Ws("acento"), // WS-Acento (rev. 1.1)
+        CellFoundTextColor = PaletteTokens.G("text_dark"),
+        FooterTextColor = PaletteTokens.G("text_dark"),
+        FooterStrikethroughColor = PaletteTokens.Ws("tachado"), // WS-Tachado (rev. 1.1)
+        CelebrationRed = PaletteTokens.G("celebration_red"),
+        WSFondo = PaletteTokens.Ws("fondo"),
+        WSMaderaBorde = PaletteTokens.Ws("madera_borde"),
+        WSCrema = PaletteTokens.G("cream_yellow"),
+        WSCremaBorde = PaletteTokens.Ws("crema_borde"),
+        WSCremaSuave = PaletteTokens.Ws("crema_suave"),
+        WSCelda = PaletteTokens.Ws("celda"),
+        WSAcento = PaletteTokens.Ws("acento"),
+        WSEncontradoBorde = PaletteTokens.Ws("encontrado_borde"),
+        WSCeldaAviso = PaletteTokens.Ws("celda_aviso"),
+        WSCianTitulo = PaletteTokens.Ws("cian_titulo"),
+        WSMaderaSombra = PaletteTokens.Ws("madera_sombra"),
+        WSTachado = PaletteTokens.Ws("tachado")
     };
 
     static ThemeData DarkContrastTheme() => new ThemeData
     {
         ThemeId = "dark_contrast",
-        BackgroundColor = Color.FromHtml("#121212"),
-        HeaderBannerColor = Color.FromHtml("#2A2A2A"),
-        SubheaderBannerColor = Color.FromHtml("#3A3A3A"),
-        CellIdleBackgroundColor = Color.FromHtml("#F1EDE1"), // WS-Celda (rev. 1.1)
-        CellIdleBorderColor = Color.FromHtml("#A17A5B"), // WS-Fondo (rev. 1.1)
-        CellIdleTextColor = Color.FromHtml("#101010"),
-        CellFoundBackgroundColor = Color.FromHtml("#FD6D52"), // WS-Acento (rev. 1.1)
-        CellFoundTextColor = Color.FromHtml("#101010"),
-        FooterTextColor = Color.FromHtml("#101010"),
-        FooterStrikethroughColor = Color.FromHtml("#9B4E48"), // WS-Tachado (rev. 1.1)
-        CelebrationRed = Color.FromHtml("#B45252"),
-        WSFondo = Color.FromHtml("#A17A5B"),
-        WSMaderaBorde = Color.FromHtml("#3A2A1E"),
-        WSCrema = Color.FromHtml("#EDE19E"),
-        WSCremaBorde = Color.FromHtml("#C4B476"),
-        WSCremaSuave = Color.FromHtml("#F1EFE2"),
-        WSCelda = Color.FromHtml("#F1EDE1"),
-        WSAcento = Color.FromHtml("#FD6D52"),
-        WSEncontradoBorde = Color.FromHtml("#8E3B33"),
-        WSCeldaAviso = Color.FromHtml("#B07259"),
-        WSCianTitulo = Color.FromHtml("#65B9C4"),
-        WSMaderaSombra = Color.FromHtml("#2E1D12"),
-        WSTachado = Color.FromHtml("#9B4E48")
+        BackgroundColor = PaletteTokens.G("text_dark"),
+        HeaderBannerColor = PaletteTokens.Ws("madera_borde"),
+        SubheaderBannerColor = PaletteTokens.G("tinta"),
+        CellIdleBackgroundColor = PaletteTokens.Ws("celda"), // WS-Celda (rev. 1.1)
+        CellIdleBorderColor = PaletteTokens.Ws("fondo"), // WS-Fondo (rev. 1.1)
+        CellIdleTextColor = PaletteTokens.G("text_dark"),
+        CellFoundBackgroundColor = PaletteTokens.Ws("acento"), // WS-Acento (rev. 1.1)
+        CellFoundTextColor = PaletteTokens.G("text_dark"),
+        FooterTextColor = PaletteTokens.G("text_dark"),
+        FooterStrikethroughColor = PaletteTokens.Ws("tachado"), // WS-Tachado (rev. 1.1)
+        CelebrationRed = PaletteTokens.G("celebration_red"),
+        WSFondo = PaletteTokens.Ws("fondo"),
+        WSMaderaBorde = PaletteTokens.Ws("madera_borde"),
+        WSCrema = PaletteTokens.G("cream_yellow"),
+        WSCremaBorde = PaletteTokens.Ws("crema_borde"),
+        WSCremaSuave = PaletteTokens.Ws("crema_suave"),
+        WSCelda = PaletteTokens.Ws("celda"),
+        WSAcento = PaletteTokens.Ws("acento"),
+        WSEncontradoBorde = PaletteTokens.Ws("encontrado_borde"),
+        WSCeldaAviso = PaletteTokens.Ws("celda_aviso"),
+        WSCianTitulo = PaletteTokens.Ws("cian_titulo"),
+        WSMaderaSombra = PaletteTokens.Ws("madera_sombra"),
+        WSTachado = PaletteTokens.Ws("tachado")
     };
 
     public void SetTheme(string themeId)
@@ -127,6 +146,7 @@ public partial class ThemeManager : Node
 
         CurrentTheme = themeId;
         CurrentThemeData = GetThemeData(themeId);
+        ApplyRuntimeTheme(CurrentTheme, "");
 
         var save = GetNodeOrNull<SaveManager>("/root/SaveManager");
         if (save != null)

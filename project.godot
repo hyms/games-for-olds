@@ -24,6 +24,7 @@ config/android/package="com.helier.clasicosmenteactiva2d"
 
 [autoload]
 
+Palette="*res://autoloads/Palette.gd"
 SaveManager="*res://core/SaveManager.cs"
 ThemeManager="*res://core/ThemeManager.cs"
 AudioManager="*res://core/AudioManager.cs"

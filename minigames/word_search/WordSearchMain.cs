@@ -153,7 +153,7 @@ public partial class WordSearchMain : BaseMinigame
             boardFrame.AddThemeStyleboxOverride("panel", PixelStyles.BoardFrame());
 
         // Los colores de texto salen de tokens canónicos (docs/art_direction.md §4):
-        // TextDark sobre la banda cálida CreamYellow (#EDE19E) y el HUD sobre Placa,
+        // TextDark sobre la banda cálida CreamYellow y el HUD sobre Placa,
         // y SubheaderBannerColor para los títulos de modal. Se aplican aquí, no en
         // la escena, para que un cambio de tema los refresque al instante (SRP · DRY).
         if (DifficultyLabel != null)
@@ -161,7 +161,7 @@ public partial class WordSearchMain : BaseMinigame
         if (TimeLabel != null)
             TimeLabel.AddThemeColorOverride("font_color", PixelStyles.TextDark);
         // Sub-etiqueta del cronómetro (contador de palabras): tinta oscura canónica
-        // sobre el lienzo Placa (#EFEFEE), no el azul atenuado del sub-banner.
+        // sobre el lienzo Placa, no el azul atenuado del sub-banner.
         if (WordsCounter != null)
             WordsCounter.AddThemeColorOverride("font_color", PixelStyles.TextDark);
         if (_pauseTitle != null)

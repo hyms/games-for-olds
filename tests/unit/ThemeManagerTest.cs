@@ -96,13 +96,13 @@ public class ThemeManagerTest
         var classic = _theme.GetThemeData("classic");
         var dark = _theme.GetThemeData("dark_contrast");
 
-        AssertString(classic.CelebrationRed.ToHtml(false)).IsEqual("#b45252");
-        AssertString(dark.CelebrationRed.ToHtml(false)).IsEqual("#b45252");
+        AssertString(classic.CelebrationRed.ToHtml(false)).IsEqual("b45252");
+        AssertString(dark.CelebrationRed.ToHtml(false)).IsEqual("b45252");
 
         // Aditivo: no altera ningún token existente de la matriz canónica.
-        AssertString(classic.HeaderBannerColor.ToHtml(false)).IsEqual("#a0bfc7");
-        AssertString(classic.CellFoundBackgroundColor.ToHtml(false)).IsEqual("#fd6d52");
-        AssertString(classic.FooterStrikethroughColor.ToHtml(false)).IsEqual("#9b4e48");
+        AssertString(classic.HeaderBannerColor.ToHtml(false)).IsEqual("a0bfc7");
+        AssertString(classic.CellFoundBackgroundColor.ToHtml(false)).IsEqual("fd6d52");
+        AssertString(classic.FooterStrikethroughColor.ToHtml(false)).IsEqual("9b4e48");
     }
 
     /// <summary>WS-THEME-05: "default" resuelve al bloque "classic" (relleno celda encontrado = coral WS-Acento).</summary>

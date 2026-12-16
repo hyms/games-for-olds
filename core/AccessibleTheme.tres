@@ -2,31 +2,7 @@
 
 [ext_resource type="FontFile" path="res://assets/fonts/AtkinsonHyperlegible-Regular.ttf" id="1_font"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-content_margin_left = 20.0
-content_margin_top = 20.0
-content_margin_right = 20.0
-content_margin_bottom = 20.0
-bg_color = Color(0.996078, 0.988235, 0.980392, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.30588236, 0.3764706, 0.46666667, 1)
-corner_radius_top_left = 0
-corner_radius_top_right = 0
-corner_radius_bottom_right = 0
-corner_radius_bottom_left = 0
-corner_detail = 2
-anti_aliasing = false
-shadow_size = 3
-shadow_color = Color(0.5411765, 0.6039216, 0.6666667, 1)
-shadow_offset = Vector2(3, 3)
-
 [resource]
 default_font = ExtResource("1_font")
 default_font_size = 20
-Label/colors/font_color = Color(0.0627451, 0.0627451, 0.0627451, 1)
 Label/font_sizes/font_size = 20
-PanelContainer/styles/panel = SubResource("StyleBoxFlat_panel")
-RichTextLabel/colors/default_color = Color(0.0627451, 0.0627451, 0.0627451, 1)

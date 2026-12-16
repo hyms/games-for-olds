@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using ClasicosMenteActiva.core;
 
 /// <summary>
 ///     Fábrica de estilos "pixel art limpio" del proyecto.
@@ -14,66 +15,50 @@ public static class PixelStyles
     // --- Textura de esquina --------------------------------------------------
     public const int Radius = 0; // Esquinas cuadradas: regla de oro pixel art (spec §2)
 
-    // --- Paleta base ---------------------------------------------------------
-    public static readonly Color Fondo = new("#EFEFEE"); // Fondo global limpio (lineamiento UI)
-    public static readonly Color Arena = new("#A0BFC7"); // Borde fino de celdas y fondos suaves
-    public static readonly Color Celda = new("#fffcfb"); // Relleno claro de celdas y texto sobre oscuros
-    public static readonly Color CeldaIdle = new("#EBF2F5"); // Fondo de celda en reposo (spec §2.1)
-    public static readonly Color Placa = new("#efefee"); // Interior de placas y modales
-    public static readonly Color PlacaHeader = new("#a0bfc7"); // Panel de título (lineamiento UI)
-    public static readonly Color Tinta = new("#477987"); // Letras y texto sobre claros
-    public static readonly Color Borde = new("#477987"); // Borde visible de placas, celdas y botones
-    public static readonly Color Sombra = new("#8a9aaa"); // Sombra dura decorativa
-    public static readonly Color TextDark = new("#101010"); // Tinta de texto oscuro sobre claros
-    public static readonly Color TextLight = new("#ffffff"); // Texto blanco puro sobre oscuros
-    public static readonly Color BiselClaro = new("#ffffff"); // Luz del bisel 3D (arriba/izquierda)
-    public static readonly Color BiselOscuro = new("#535456"); // Sombra del bisel 3D (abajo/derecha)
+    // --- Paleta base (tokens resolved through Palette.gd autoload) ------------
+    public static readonly Color Fondo = PaletteTokens.G("fondo");
+    public static readonly Color Arena = PaletteTokens.G("arena");
+    public static readonly Color Celda = PaletteTokens.G("celda");
+    public static readonly Color CeldaIdle = PaletteTokens.G("celda_idle");
+    public static readonly Color CeldaSeleccion = PaletteTokens.G("celda_seleccion");
+    public static readonly Color Placa = PaletteTokens.G("placa");
+    public static readonly Color PlacaHeader = PaletteTokens.G("placa_header");
+    public static readonly Color Tinta = PaletteTokens.G("tinta");
+    public static readonly Color Borde = PaletteTokens.G("borde");
+    public static readonly Color Sombra = PaletteTokens.G("sombra");
+    public static readonly Color TextDark = PaletteTokens.G("text_dark");
+    public static readonly Color TextLight = PaletteTokens.G("text_light");
+    public static readonly Color BiselClaro = PaletteTokens.G("bisel_claro");
+    public static readonly Color BiselOscuro = PaletteTokens.G("bisel_oscuro");
 
-    // --- Medidas compartidas de botones --------------------------------------
-    /// <summary>Lado mostrado de los iconos de botón (32 px de arte = 2× exacto).</summary>
     public const int ButtonIconSize = 16;
 
     // --- Acentos -------------------------------------------------------------
-    public static readonly Color Turquesa = new("#099c92"); // Acento de celdas seleccionadas/encontradas (matriz global, conservada)
-    public static readonly Color Cian = new("#08d0df"); // Acento secundario (matriz global, conservada)
-    public static readonly Color Amarillo = new("#fdc109"); // Acento cálido (confeti/celebración)
-    public static readonly Color CelebrationRed = new("#b45252"); // Coral cálido de confeti/celebración (token agregado v0.5.0)
-    public static readonly Color CreamYellow = new("#ede19e"); // Banda de dificultad cálida (extensión aditiva v0.5.1)
+    public static readonly Color Turquesa = PaletteTokens.G("turquesa");
+    public static readonly Color Cian = PaletteTokens.G("cian");
+    public static readonly Color Amarillo = PaletteTokens.G("amarillo");
+    public static readonly Color CelebrationRed = PaletteTokens.G("celebration_red");
+    public static readonly Color CreamYellow = PaletteTokens.G("cream_yellow");
 
-    // --- Tokens locales de Word Search: madera/tierra (art_direction.md rev. 1.1) ---
-    /// <summary>WS-Fondo: fondo madera de escena y relleno de botones HUD.</summary>
-    public static readonly Color WSFondo = new("#a17a5b");
-    /// <summary>WS-MaderaBorde: borde visible de botones, marco del tablero y del footer.</summary>
-    public static readonly Color WSMaderaBorde = new("#3a2a1e");
-    /// <summary>WS-Crema: placa de dificultad (banda de nivel).</summary>
-    public static readonly Color WSCrema = new("#ede19e");
-    /// <summary>WS-CremaBorde: borde de la placa de dificultad.</summary>
-    public static readonly Color WSCremaBorde = new("#c4b476");
-    /// <summary>WS-CremaSuave: %TimeBox y tarjeta del footer.</summary>
-    public static readonly Color WSCremaSuave = new("#f1efe2");
-    /// <summary>WS-Celda: relleno de celda en reposo.</summary>
-    public static readonly Color WSCelda = new("#f1ede1");
-    /// <summary>WS-Acento / WS-Encontrado: estado encontrado/selección (coral sólido).</summary>
-    public static readonly Color WSAcento = new("#fd6d52");
-    /// <summary>WS-EncontradoBorde: borde/contorno de celda encontrada.</summary>
-    public static readonly Color WSEncontradoBorde = new("#8e3b33");
-    /// <summary>WS-CeldaAviso: variante de celda en foco/hover/hint suave.</summary>
-    public static readonly Color WSCeldaAviso = new("#b07259");
-    /// <summary>WS-CianTitulo: título sobre fondo madera (requiere contorno WS-MaderaSombra).</summary>
-    public static readonly Color WSCianTitulo = new("#65b9c4");
-    /// <summary>WS-MaderaSombra: contorno/sombra dura del título y separadores.</summary>
-    public static readonly Color WSMaderaSombra = new("#2e1d12");
-    /// <summary>WS-Tachado: tachado + texto de palabra encontrada en el footer.</summary>
-    public static readonly Color WSTachado = new("#9b4e48");
+    // --- Tokens locales de Word Search (WS-*, scoped) ------------------------
+    public static readonly Color WSFondo = PaletteTokens.Ws("fondo");
+    public static readonly Color WSMaderaBorde = PaletteTokens.Ws("madera_borde");
+    public static readonly Color WSCrema = PaletteTokens.Ws("crema");
+    public static readonly Color WSCremaBorde = PaletteTokens.Ws("crema_borde");
+    public static readonly Color WSCremaSuave = PaletteTokens.Ws("crema_suave");
+    public static readonly Color WSCelda = PaletteTokens.Ws("celda");
+    public static readonly Color WSAcento = PaletteTokens.Ws("acento");
+    public static readonly Color WSEncontradoBorde = PaletteTokens.Ws("encontrado_borde");
+    public static readonly Color WSCeldaAviso = PaletteTokens.Ws("celda_aviso");
+    public static readonly Color WSCianTitulo = PaletteTokens.Ws("cian_titulo");
+    public static readonly Color WSMaderaSombra = PaletteTokens.Ws("madera_sombra");
+    public static readonly Color WSTachado = PaletteTokens.Ws("tachado");
 
     // --- Estados del tablero -------------------------------------------------
-    public static readonly Color Trazo = new("#2b56b8");
-
-    public static readonly Color
-        EncontradaBorde = new("#06706a"); // Acento turquesa oscurecido (contraste 3:1 sobre arena)
-
-    public static readonly Color PistaBorde = new("#8a4600");
-    public static readonly Color PistaAcento = new("#f9881e");
+    public static readonly Color Trazo = PaletteTokens.G("trazo");
+    public static readonly Color EncontradaBorde = PaletteTokens.G("encontrada_borde");
+    public static readonly Color PistaBorde = PaletteTokens.G("pista_borde");
+    public static readonly Color PistaAcento = PaletteTokens.G("pista_acento");
 
     /// <summary>Contraste WCAG 2.1 entre dos colores (1.0 – 21.0).</summary>
     public static float ContrastRatio(Color a, Color b)
@@ -201,7 +186,7 @@ public static class PixelStyles
     }
 
     /// <summary>
-    ///     Banda de dificultad: acento cálido <c>CreamYellow</c> (#EDE19E == WS-Crema) con borde pixel 2px,
+    ///     Banda de dificultad: acento cálido <c>CreamYellow</c> (WS-Crema) con borde pixel 2px,
     ///     según la referencia wathersoup. Texto oscuro <c>TextDark</c> encima (14.4:1).
     ///     Borde WS-CremaBorde (rev. 1.1) en lugar de Borde frío. Devuelto desde caché flyweight por themeId; no mutar.
     /// </summary>

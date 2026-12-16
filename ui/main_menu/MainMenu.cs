@@ -274,7 +274,7 @@ public partial class MainMenu : Control
         var pressed = (StyleBoxFlat)normal.Duplicate();
         pressed.BgColor = PixelStyles.Opaque(fill.Darkened(0.3f));
         var focus = (StyleBoxFlat)normal.Duplicate();
-        focus.BgColor = new Color(0, 0, 0, 0);
+        focus.BgColor = PaletteTokens.Transparent();
         focus.BorderColor = opaqueBorder;
         var disabled = (StyleBoxFlat)normal.Duplicate();
         disabled.BgColor = PixelStyles.Opaque(PixelStyles.Arena);

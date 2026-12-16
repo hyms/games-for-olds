@@ -98,7 +98,7 @@ public partial class PixelConfettiEmitter : CpuParticles2D
         if (_pixelTexture != null) return _pixelTexture;
 
         var image = Image.CreateEmpty(1, 1, false, Image.Format.Rgba8);
-        image.SetPixel(0, 0, Colors.White);
+        image.SetPixel(0, 0, PixelStyles.TextLight);
 
         _pixelTexture = ImageTexture.CreateFromImage(image);
         return _pixelTexture;

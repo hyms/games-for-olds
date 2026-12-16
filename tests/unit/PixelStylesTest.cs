@@ -123,7 +123,8 @@ public class PixelStylesTest
     [TestCase]
     public void TemaGlobalCumpleContrasteYTipografia()
     {
-        var theme = GD.Load<Theme>(ThemePath);
+        var manager = new ThemeManager();
+        var theme = manager.BuildTheme("classic", "");
         AssertBool(theme != null).IsTrue();
 
         var normal = theme.GetStylebox("normal", "Button") as StyleBoxFlat;
@@ -140,6 +141,7 @@ public class PixelStylesTest
         AssertBool(Ratio(labelColor, PixelStyles.Arena) >= 4.5f).IsTrue();
         AssertInt(theme.DefaultFontSize).IsGreaterEqual(20);
         AssertBool(theme.DefaultFont != null).IsTrue();
+        manager.Free();
     }
 
     [TestCase]
@@ -159,7 +161,7 @@ public class PixelStylesTest
     [TestCase]
     public void CelebrationRedEsUnTokenAditivoDePixelArt()
     {
-        AssertString(PixelStyles.CelebrationRed.ToHtml(false)).IsEqual("#b45252");
+        AssertString(PixelStyles.CelebrationRed.ToHtml(false)).IsEqual("b45252");
 
         // Aditivo: no redefine ningún token canónico de la matriz global.
         AssertBool(PixelStyles.Cian.ToHtml(false) != PixelStyles.CelebrationRed.ToHtml(false)).IsTrue();

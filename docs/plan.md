@@ -7,6 +7,9 @@
 > **Versión:** 0.3 · **Fecha:** 26/10/2026 · **Estado:** Fase 3 en curso
 > **Documentación relacionada:** [Spec global](spec.md) · [Pruebas globales](test.md) ·
 > [Sopa de Letras](word_search/spec.md)
+>
+> **Language rule:** English applies to `.md` documentation/plans only; all
+> in-game UI, menus, modals, buttons, labels, and player-facing copy remain Spanish.
 
 ## Leyenda
 
@@ -28,8 +31,12 @@
 | D4 | Modo accesible | **Solo cambia el tamaño del texto:** Normal 20 px, Grande 24 px, Muy grande 28 px. No cambia el viewport ni reduce los objetivos táctiles. |
 | D5 | Publicidad | **Entra al final (Fase 8).** Solo banners en la parte superior del menú principal y de estadísticas. Nunca en partidas. Sin Rewarded Ads en el MVP. |
 | D6 | Dificultad | **Cada juego define sus dificultades.** La Sopa define cuatro: Fácil (8×8/5), Medio (10×10/8), Difícil (12×12/12) y Maestro (15×15/20). |
-| D7 | Framework de pruebas | **GdUnit4Net** (C#), con ejecución headless (`dotnet test`). |
-| D8 | Lenguaje | **C# 12 sobre .NET 8** con Godot 4.7 .NET (mono). El prototipo GDScript de las fases 0–1 se migró el 29/10/2026; el proyecto ya no contiene `.gd`. |
+| D7 | Testing framework (historical) | **GdUnit4Net (C#) headless via `dotnet test`** on `main`. Frozen as the C# baseline test reference; superseded by D9 for `migration/gdscript-clean`. |
+| D8 | Language (historical) | **C# 12 on .NET 8 / Godot 4.7 .NET (Mono)** (repo `csproj` currently targets `net9.0`). Frozen on `main`; superseded by D9 for `migration/gdscript-clean`. |
+| D9 | Migration target | **Typed GDScript on standard Godot 4.7.2** on branch `migration/gdscript-clean`: no C#/.NET/Mono, no `.csproj`/`.sln`/`[dotnet]`, headless GDScript test runner (`Godot --headless -s res://tests/run_tests.gd`) plus `--check-only`. Pure rules ported with deterministic C# parity; `Palette.gd` is the sole color source and `MinigameBase`/`GameHost` define the minigame contract. All in-game UI/copy stays Spanish. |
+
+> **Decision status:** D7 and D8 are historical (C# `main` baseline only). D9 is the
+> active target for the clean standard-Godot branch.
 
 ### 1.1 Replan de la Sopa (27/10/2026) — C1–C8
 
@@ -59,7 +66,7 @@ ocho decisiones que ajustan D3 y D6 sin romperlos. Detalle completo en
 | `docs/word_search/spec.md` §3 | Usa "Experto" (14×14/15×15, 12–15 palabras) | Conformar a C3/D6: "Maestro" (15×15, 20 palabras, 8 dirs) | `docs/word_search/spec.md` §3.4 |
 | `docs/word_search/spec.md` §4.1 | "20 victorias / bloque, 2 por categoría" | Conformar a C6: "20 partidas ganadas por nivel para desbloquear el siguiente" | `docs/word_search/spec.md` §4.1 |
 
-> Las decisiones C1–C11 y D1–D7 están cerradas. El spec es la fuente que debe conformarse a ellas, no al revés.
+> Decisions C1–C11 and D1–D9 are closed. D7/D8 are historical; D9 is the active migration target. The spec must conform to them, not the reverse.
 
 ---
 
@@ -72,6 +79,8 @@ Fase 1  Sopa: base funcional (hecha con salvedades)
 Fase 2  Alineación SDD y decisiones (hecha)
    │
 Fase 3  Servicios core + GdUnit4Net (en curso)
+   │
+   └─► Migración typed GDScript (D9, branch migration/gdscript-clean)
    │
 Fase 4  BaseMinigame + ajustes + estadísticas + texto accesible
    │
@@ -94,7 +103,7 @@ mínimas.
 - [x] Estructura actual de carpetas (`autoloads/`, `core/`, `ui/`, `minigames/`, `resources/`, `assets/`, `tests/`, `docs/`).
 - [x] Proyecto en vertical 360×640, estirado `canvas_items`, orientación móvil.
 - [x] Emulación de toque → ratón para escritorio.
-- [x] Autoload único `SceneManager` con navegación por rutas y señales tipadas.
+- [x] Five autoloads registered in `project.godot`: `SaveManager`, `ThemeManager`, `AudioManager`, `AdManager`, `SceneManager` (C# on `main`; typed GDScript equivalents on `migration/gdscript-clean`, plus `Palette`). `SceneManager` provides route-based navigation and typed signals.
 - [x] Tema accesible compartido con tipografía y estilos de alto contraste.
 - [x] Componente `BigButton` reutilizable (mínimo 56×56, foco).
 - [x] Menú principal con los tres juegos y Salir.
@@ -130,7 +139,7 @@ mínimas.
 > Cerrada el 26/10/2026. Todos los documentos son coherentes entre sí y no
 > quedan P0/P1 documentales.
 
-- [x] Resolver D1–D7 (ver tabla de decisiones).
+- [x] Resolve D1–D9 (see decisions table; D7/D8 historical, D9 active).
 - [x] Reescribir `docs/spec.md` con estructura actual, estadísticas, texto accesible y publicidad al final.
 - [x] Reescribir `docs/test.md` con GdUnit4Net, servicios, estadísticas y banners.
 - [x] Reescribir este plan con el orden definitivo.
@@ -144,8 +153,12 @@ mínimas.
 
 ## Fase 3 — Servicios core y pruebas (P1) 🔜
 
-> `SceneManager` sigue siendo el único autoload. Los servicios son clases de
-> `core/` que él instancia; las pruebas pueden crear instancias aisladas.
+> **Autoloads (aligned with `project.godot`):** `project.godot` registers five
+> autoloads: `SaveManager`, `ThemeManager`, `AudioManager`, `AdManager`, and
+> `SceneManager` (all C# on `main`). `SceneManager` acts as the navigation/service
+> facade; tests may instantiate services in isolation. On `migration/gdscript-clean`
+> the autoloads become typed GDScript and `Palette` is added as the sole color
+> source (see `docs/audit_and_plan.md` Steps 1–2).
 
 ### 3.1 Infraestructura
 
@@ -400,7 +413,7 @@ Fuente: [`docs/art_direction.md`](art_direction.md) · Plantilla aprobada
 
 ### Paso 0 — Decisiones y documentación (hecho)
 
-- [x] D1–D7 resueltas.
+- [x] D1–D9 resolved (D7/D8 historical, D9 active migration target).
 - [x] `docs/spec.md` v0.3.
 - [x] `docs/test.md` v0.3.
 - [x] `docs/plan.md` v0.3.
@@ -528,5 +541,5 @@ Un juego se considera terminado cuando:
 - Los documentos globales resumen y enlazan; no duplican reglas de juego.
 - Toda tarea completada se marca en el plan correspondiente.
 - Todo cambio de reglas se refleja primero en el spec y luego en el código y las pruebas.
-- Las decisiones D1–D7 están cerradas y documentadas.
+- Decisions D1–D9 are closed and documented (D7/D8 historical, D9 active).
 - Ninguna fase se cierra con P0/P1 abiertos ni con contradicciones entre documentos.

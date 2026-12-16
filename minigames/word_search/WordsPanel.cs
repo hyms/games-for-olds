@@ -78,7 +78,7 @@ public partial class WordsPanel : PanelContainer
 
         if (_stylePanel != null)
         {
-            // El fondo del panel permanece en Placa (#efefee) de forma canónica;
+            // El fondo del panel permanece en Placa de forma canónica;
             // solo el borde se actualiza con el tema.
             _stylePanel.BorderColor = PixelStyles.Borde;
             AddThemeStyleboxOverride("panel", _stylePanel);

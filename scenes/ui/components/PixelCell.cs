@@ -145,8 +145,8 @@ public partial class PixelCell : Panel
 
 		if (_label != null)
 		{
-			Modulate = Colors.White;
-			_label.Modulate = Colors.White;
+			Modulate = PixelStyles.TextLight;
+			_label.Modulate = PixelStyles.TextLight;
 			_label.AddThemeColorOverride("font_color", visual.TextColor);
 			_label.AddThemeConstantOverride("outline_size", 0);
 		}

@@ -96,7 +96,7 @@ public partial class DifficultySelector : Control
 
         if (locked)
         {
-            button.Modulate = new Color(1.0f, 1.0f, 1.0f, 0.5f); // Atenúa niveles bloqueados
+            button.Modulate = PaletteTokens.WithAlpha(PixelStyles.TextLight, 0.5f); // Atenúa niveles bloqueados
             button.Disabled = true;
         }
 

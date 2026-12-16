@@ -104,6 +104,9 @@ public sealed class GenerationResult
     /// </summary>
     public string ReadPath(Vector2I start, Vector2I end)
     {
+        if (start.X < 0 || start.Y < 0 || start.X >= Columns || start.Y >= Rows) return string.Empty;
+        if (end.X < 0 || end.Y < 0 || end.X >= Columns || end.Y >= Rows) return string.Empty;
+
         var path = WordPath.Build(start, end);
         if (path.Count < 2) return string.Empty;
 
