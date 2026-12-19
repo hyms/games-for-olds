@@ -1,9 +1,9 @@
 # Word Search Plan — Sopa de Letras
 
 > **Module:** Word Search minigame (`minigames/word_search/`).
-> **Status:** Steps 0–6 complete (implementation, host integration and docs sync
-> done on `migration/gdscript-clean`). Step 7 export/device verification is
-> pending at project level.
+> **Status:** Steps 0–7 complete (implementation, host integration, docs sync,
+> V1/V2 verification and non-.NET Android export done on
+> `migration/gdscript-clean`). Physical-device manual checks remain pending.
 > **Engine:** standard Godot 4.8 · strictly typed GDScript, no `.NET`/Mono.
 > **Language rule:** `.md` docs in English; all in-game UI/copy in Spanish.
 >
@@ -119,7 +119,8 @@
 - [ ] Manual gameplay UX verification on Android (touch drag feel, sounds, pause lifecycle).
 - [ ] Visual overflow check at Normal 20 px / Large 24 px / Extra large 28 px on 360×640, 20:9 and tablet.
 - [ ] 60 fps low-end device, cold start < 3 s, memory < 150 MB over 15 min.
-- [ ] Non-.NET export templates, Android preset, signed build and device smoke (project Step 7).
+- [x] Standard non-.NET export templates, Android preset and non-.NET APK export verified (project Step 7).
+- [ ] Production-signed build and physical-device smoke (current APK is debug-signed; no device attached).
 
 ---
 

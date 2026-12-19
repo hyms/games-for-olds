@@ -8,8 +8,8 @@
 > **Audited base:** historical `main` · Godot 4.7.2 project (.NET 10 / Mono);
 > this legacy stack is frozen as reference only and superseded by the clean
 > branch target (D9).
-> **Status:** audit complete; document consolidated (Phases 1–4 + Final); **Steps 0–6 complete**.
-> **Baseline:** V1 historical C# reference on `main` — build `0 Warning(s), 0 Error(s)`; tests `122 passed / 0 failed / 122 total`. V2 clean branch `migration/gdscript-clean` has no `.NET` code and **Steps 3–6 complete**.
+> **Status:** audit complete; document consolidated (Phases 1–4 + Final); **Steps 0–7 complete**.
+> **Baseline:** V1 historical C# reference on `main` — build `0 Warning(s), 0 Error(s)`; tests `122 passed / 0 failed / 122 total`. V2 clean branch `migration/gdscript-clean` has no `.NET` code and **Steps 3–7 complete**.
 > **Godot binaries:** Mono `4.7.2` `/home/helier/Downloads/Godot_v4.7.2-stable_mono_linux_x86_64/Godot_v4.7.2-stable_mono_linux.x86_64` for `.NET` tests; standard `4.8` `/home/helier/projects/Godot_v4.8-stable_linux.x86_64` for GDScript `--check-only` / migration.
 > **Active source of truth:** `docs/` + this document.
 >
@@ -110,29 +110,29 @@ exist. Only autoloads or the destination scene can usefully listen.
 
 ### 1.3 Core findings and prioritized backlog
 
-#### P0 — Blockers
+#### P0 — Blockers (all closed)
 
-| ID | Area | Finding | Action |
-|----|------|---------|--------|
-| P0-1 | Startup | No loading screen or splash (§1.1) | `scenes/boot/Boot.tscn` + boot splash (Step 3) |
-| P0-2 | Baseline | 6 failing tests | **Resolved in Step 0** — 122 passed / 0 failed |
-| P0-3 | Word Search | Drag selection incomplete per `docs/plan.md` Phase 5; validation inoperative | **Resolved in Step 5** — `WordSearchMain` extends `MinigameBase`, drag/validation/hints/victory/save wired through `GameHost` in `migration/gdscript-clean` |
+| ID | Area | Finding | Resolution | Status |
+|----|------|---------|------------|--------|
+| P0-1 | Startup | No loading screen or splash (§1.1) | `scenes/boot/Boot.tscn` + boot splash + threaded `MainMenu` preload; Step 7 boot smoke reached `MainMenu` cleanly | **Closed** (Step 3, verified Step 7) |
+| P0-2 | Baseline | 6 failing V1 tests | Fixed in Step 0: canonical border/arena hex, hex format, out-of-bounds path, counter, modal script binding; V1 now `0 Warning(s), 0 Error(s)` and `122 passed / 0 failed / 122 total` | **Closed** (Step 0, re-verified Step 7) |
+| P0-3 | Word Search | Drag selection incomplete and validation inoperative | `WordSearchMain` extends `MinigameBase`; drag/validation/hints/victory/save wired through `GameHost`; 20-cycle smoke passes `591` checks with `0` failures | **Closed** (Step 5, re-verified Step 7) |
 
-#### P1 — Important
+#### P1 — Important (all closed)
 
-| ID | Area | Finding | Evidence / action |
-|----|------|---------|-------------------|
-| P1-1 | Pause modal | Pause does not stop tree: `BaseMinigame.OpenPause()` (current C#) only stops `Stopwatch` + timer; gameplay keeps processing | `GameHost` uses `get_tree().paused` + `MinigameBase.set_paused(true)` + `paused_requested` signal |
-| P1-2 | Result modal | Ambiguous contract: `%WinModal` fetched as both `PanelContainer` and `CompletionModal`; `WinModalPublic` test-only | Unify in `ResultModal` with `finished(result)` signal |
-| P1-3 | Signals | No `finished` / `paused_requested` signals in C# base; direct `%` node-path coupling | `MinigameBase` contract (§2.3.2) |
-| P1-4 | Theme | `BaseMinigame.ApplyTheme(ThemeData)` ignores `themeData`, paints with `PixelStyles`; `dark_contrast` does not change gameplay | `ThemeManager` builds `Theme` from `Palette.gd` |
-| P1-5 | Leaks | `ThemeMgr.OnThemeChanged += ApplyTheme` never unsubscribes on scene exit (C# event on autoload retains freed node) | Unsubscribe in `_ExitTree` (or Godot signal with `Callable`) |
-| P1-6 | Palette | Duplication: `ThemeManager.ClassicTheme()`/`DarkContrastTheme()` repeat `PixelStyles` hex; `ApplyWarmButtonStyle` builds ad-hoc `StyleBoxFlat` | Single source `Palette.gd` + `style_factory.gd` (§3.1) |
-| P1-7 | Menu UI | `ApplyVisuals()` called twice in `MainMenu._Ready()` (lines 82 and 92) | Remove duplicate call |
-| P1-8 | Menu UI | Tangram/Blocks cards navigable but only `GD.Print("... not implemented")` | Lock with padlock + "Próximamente" or disable |
-| P1-9 | Accessibility | `MainMenu` forces 56×56 on quit but 48 px height on Stats/Settings; violates 56×56 rule in `docs/spec.md`/DoD | Revisit `CompactHeight` |
-| P1-10 | Components | Two duplicated layers: `scenes/ui/components/PixelButton.cs`/`PixelCell.cs` and `ui/components/BigButton.*` + `core/ui/*` | Consolidate into one set |
-| P1-11 | Menu UI | Icon `GD.Load<Texture2D>` without guard; broken path = silent null | Preload or validate |
+| ID | Area | Finding | Resolution | Status |
+|----|------|---------|------------|--------|
+| P1-1 | Pause modal | Pause did not stop tree; gameplay kept processing | `GameHost` uses real `get_tree().paused`, `MinigameBase.set_paused(true)` and `paused_requested`; pause modal runs `PROCESS_MODE_WHEN_PAUSED`; smoke verifies paused/resumed tree | **Closed** (Step 5, verified Step 7) |
+| P1-2 | Result modal | Ambiguous `%WinModal`/`CompletionModal` contract | Unified shared `ResultModal` with `action_selected(id)`; pause/victory/defeat flows verified by smoke | **Closed** (Steps 3/5, verified Step 7) |
+| P1-3 | Signals | No `finished`/`paused_requested` contract; direct node-path coupling | `MinigameBase` defines `finished(result: Dictionary)`, `paused_requested()`, `setup`, `start_game`, `set_paused`; `WordSearchMain` emits only | **Closed** (Step 5, verified Step 7) |
+| P1-4 | Theme | `ThemeData` ignored; `dark_contrast` did not change runtime theme | `ThemeManager` builds and applies the runtime `Theme` from `Palette.gd` + `style_factory.gd`; Step 7 smoke persisted `dark_contrast` and `large` text size | **Closed** (Steps 1/3, verified Step 7) |
+| P1-5 | Leaks | Theme event subscription retained freed nodes | `ThemeManager` clears root theme in `_exit_tree`; `GameHost` disconnects minigame/modal signals and cleans up; 20-cycle smoke reports `orphans_baseline=0 orphans_max=0` | **Closed** (Steps 3/5, verified Step 7) |
+| P1-6 | Palette | Duplicated palette/style literals and ad-hoc `StyleBoxFlat` | `Palette.gd` is sole color source; `style_factory.gd` builds all boxes/theme; grep finds zero color literals outside `Palette.gd` | **Closed** (Step 1, verified Step 7) |
+| P1-7 | Menu UI | Duplicate `ApplyVisuals()` call in menu startup | Rebuilt `MainMenu.gd` calls `_configure_cards` once; no duplicate visual setup | **Closed** (Step 3, verified Step 7) |
+| P1-8 | Menu UI | Tangram/Blocks cards navigable but unimplemented | Cards are `disabled`, show padlock + `Próximamente`, and are skipped by focus navigation; Step 7 smoke checks both disabled | **Closed** (Step 3, verified Step 7) |
+| P1-9 | Accessibility | 48 px height on Stats/Settings controls | All actionable buttons use `PixelButton` ≥ 56×56 and explicit `custom_minimum_size.y >= 56`; Step 7 smoke checks Stats/Settings targets | **Closed** (Step 3, verified Step 7) |
+| P1-10 | Components | Duplicated component layers (`BigButton`, legacy cells/buttons) | Single component set (`TopHud`, `PixelButton`, `ResultModal` + theme variations); legacy files/classes removed | **Closed** (Steps 2/3, verified Step 7) |
+| P1-11 | Menu UI | Icon loads unguarded; broken path could be silent null | All referenced `assets/icons/*.png` exist and load in headless boot/menu; resource-path audit reports `0` missing `res://` references | **Closed** (Step 3, verified Step 7) |
 
 #### P2 — Improvements
 
@@ -614,6 +614,28 @@ references. Link/contradiction audit passes with zero `.cs`/`.csproj`/`dotnet`/
 (`--check-only --quit` exit 0, `STEP4_TESTS passed=2307 failed=0`,
 `STEP5_SMOKE checks=591 failed=0`). Step 7 not started.
 
+**Step 7 done note:** final verification and non-.NET export complete.
+V1 reference on detached `main` worktree (`4d6401f`, no `main` mutation):
+`dotnet build` `0 Warning(s), 0 Error(s)`; `dotnet test` `122 passed / 0 failed`
+(exit 0). V2 on `migration/gdscript-clean`: `--check-only --quit` exit 0;
+`STEP4_TESTS passed=2307 failed=0`; `STEP5_SMOKE checks=591 failed=0 cycles=20
+wins=20 orphans_baseline=0 orphans_max=0 root_children=6`; zero-legacy-code `rg`
+gate returns no matches (exit 1). Startup/stats/settings/save smoke
+(`STEP7_SMOKE checks=27 failed=0`) verified Boot -> MainMenu transition, locked
+Tangram/Blocks cards, 56 px targets, Stats reset confirmation modal, Settings
+persistence (`large`, `dark_contrast`, audio/music off) across reload, Spanish
+labels, and unpaused tree. Standard Godot 4.8 export templates (`4.8.stable`,
+Android release) installed in user template cache; Android preset (arm64-v8a,
+Gradle APK, signed with debug keystore) exported
+`builds/ClasicosMenteActiva2D-v0.4.0.apk` (`69 MiB`, `versionName=0.4.0`,
+`versionCode=4`, package `com.helier.clasicosmenteactiva2d`, minSdk 29/target 36,
+no permissions). APK inspection confirms v2 signature valid, only
+`lib/arm64-v8a/libc++_shared.so` and `libgodot_android.so` native libs, and no
+`.NET`/Mono/GodotSharp/assemblies/DLL artifacts. In-game UI/copy audit remains
+100% Spanish. All P0/P1 items closed; Step 7 complete. Physical-device manual
+checks (touch feel, production keystore release, store listing) remain outside
+the automated Step 7 gate.
+
 ### 4.3 Locked execution checklist (Steps 0–7)
 
 | Step | Focus | Key actions | Acceptance criterion | Verification |
@@ -625,7 +647,7 @@ references. Link/contradiction audit passes with zero `.cs`/`.csproj`/`dotnet`/
 | **4** (done) | Pure GDScript rules | Ported `WordPath`, `DragSelection`, `WordSelection`, `WordSearchGenerator`, `HintSystem`, `ShuffleBagSystem`, `DifficultyCatalog/Config`, `WordSearchRun` (per-game, no static session), `WordSearchTheme`/`WordBank`, `WordPlacement`, `GenerationResult`; strict typing, seeded `RandomNumberGenerator`, no `Node`/`SceneTree`/`get_node` in rules; headless `tests/run_tests.gd` + C# parity fixture | **Met:** 0 parity failures (2307 assertions, 0 failed); same grids/coordinates/selections for same seeds; 0 parser errors; no static session state | V2 (`--check-only --quit` + runner + `rg`) |
 | **5** (done) | `MinigameBase` + `GameHost` + Word Search | Added `core/minigame_base.gd`, `core/game_host.gd` + `scenes/game/GameHost.tscn`; `GameHost` handles entry, real pause (`get_tree().paused` + `ResultModal` `PROCESS_MODE_WHEN_PAUSED`), `SaveManager.register_result` + persist, victory/defeat/retry/menu cleanup via `SceneManager`; migrated `WordSearchMain.gd/.tscn` + `WordSearchBoard.gd` (drag, 8/10/12/15, footer, 3 hints at 3 s, 20 wins, no ads, Spanish UI) | **Met:** full loop menu → selector → game → pause → resume/exit → win → save → menu works; `GameHostLoopSmoke.gd`: 591 checks, 0 failed, 20 cycles, 20 wins saved, orphan nodes 0; no `/root` coupling inside minigame | V2 + headless smoke |
 | **6** (done) | Sync `/docs` | Apply table §3.4: `docs/spec.md`, `docs/plan.md`, `docs/test.md`, `docs/word_search/{spec,plan,test,art_direction}.md`, `docs/art_direction.md`, `docs/readme.md`, `README.md`; remove `plan_audit.md` links; unify typed GDScript, `MinigameBase`, `GameHost`, `Palette.gd`, `TopHud`, `PixelButton`, `ResultModal`, 3 s hint, `WS-*`, headless GDScript runner; real checkboxes | **Met:** 0 C#/GDScript or cold/warm palette contradictions in synced docs; 0 broken links to `images/` or nonexistent files; all Markdown English, UI Spanish | Cross-review + link script + contradiction `rg` + V2 |
-| **7** | Final verification and non-.NET export | Run V1 (if C# kept as reference) and V2; export Android/desktop with standard templates, no .NET templates/runtime; smoke test: startup with loading screen, menu, full Word Search, stats/settings, save; close P0/P1 in this document | V1: 0 W / 0 E and 0 regressions; V2: 0 parser errors/warnings, 0 failed tests, C# parity; APK/export without `.NET`; P0/P1 closed | V1 + V2 + export/smoke |
+| **7** (done) | Final verification and non-.NET export | Run V1 reference and V2; export Android with standard templates and no `.NET` runtime; smoke startup/menu/Word Search/stats/settings/save; close P0/P1 | **Met:** V1 `0 W / 0 E`, `122/122`; V2 `2307/2307`, smoke `591` checks/`0` failed/`0` orphans, `rg` zero matches; Android Gradle APK exported with standard `4.8.stable` templates, `0` permissions, only arm64 Godot libs, no Mono/GodotSharp/DLL artifacts; P0/P1 closed | V1 + V2 + `STEP7_SMOKE=27/27` + APK artifact/signature `.NET` scan |
 
 Execution rule: perform steps in order; a step is not closed while its
 acceptance criterion fails. Record any deviation in this document before

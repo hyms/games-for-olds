@@ -3,8 +3,8 @@
 > **Global product SDD.** Roadmap, decisions and high-level checklist for branch
 > `migration/gdscript-clean`. Detailed game work lives in each game `plan.md`.
 >
-> **Version:** 0.4 · **Status:** Steps 0–6 complete (Step 7 final
-> verification/export pending). **Engine:** standard Godot 4.8 · strict typed
+> **Version:** 0.4 · **Status:** Steps 0–7 complete (V1/V2 verification and
+> non-.NET Android export done). **Engine:** standard Godot 4.8 · strict typed
 > GDScript, no `.NET`/Mono.
 >
 > **Related docs:** [Global spec](spec.md) · [Global tests](test.md) ·
@@ -285,9 +285,10 @@ Phase 9       Quality, performance and non-.NET export
 
 ### 9.4 Export and Release
 
-- [ ] Install standard (non-.NET) export templates.
-- [ ] Configure Android preset without Mono templates.
-- [ ] Signed build and clean install; smoke on device.
+- [x] Install standard (non-.NET) export templates (Godot 4.8 Android release).
+- [x] Configure Android preset without Mono templates (arm64-v8a, Gradle APK).
+- [x] Export non-.NET APK and verify signature/no Mono runtime artifacts.
+- [ ] Production-signed build and clean install/device smoke (current export uses debug keystore; no device attached).
 - [ ] Minimal permissions, offline, store listing/privacy.
 - [ ] Publish and archive.
 
