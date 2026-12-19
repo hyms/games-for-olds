@@ -11,9 +11,10 @@ live in [`docs/test.md`](../docs/test.md) and
 | `tests/unit/` | Pure rule and resource tests | `*Test.gd`, no scene tree dependencies |
 | `tests/integration/` | Scene-level tests | `*Test.gd`, headless scene checks |
 | `tests/run_tests.gd` | Headless entry point (Step 4) | Exits non-zero on failure |
+| `tests/fixtures/` | reference reference parity vectors (Step 4) | `step4_parity.json` |
 
-Pure rules are ported in Step 4 with deterministic parity and seeded
-`RandomNumberGenerator` instances. Tests never rely on mutable global state.
+Pure rules use deterministic seeded `RandomNumberGenerator` instances and
+per-game `WordSearchRun` state. Tests never rely on mutable global state.
 
 ## Execution
 

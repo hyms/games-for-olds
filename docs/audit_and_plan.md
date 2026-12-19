@@ -7,7 +7,7 @@
 >
 > **Audited base:** current `main` · Godot 4.7.2 project (.NET 10 / Mono)
 > **Status:** audit complete; document consolidated (Phases 1–4 + Final); **Steps 0–2 complete**.
-> **Baseline:** V1 C# reference on `main` — build `0 Warning(s), 0 Error(s)`; tests `122 passed / 0 failed / 122 total`. V2 clean branch `migration/gdscript-clean` has no .NET code. **Step 3 complete.**
+> **Baseline:** V1 C# reference on `main` — build `0 Warning(s), 0 Error(s)`; tests `122 passed / 0 failed / 122 total`. V2 clean branch `migration/gdscript-clean` has no .NET code. **Steps 3–4 complete.**
 > **Godot binaries:** Mono `4.7.2` `/home/helier/Downloads/Godot_v4.7.2-stable_mono_linux_x86_64/Godot_v4.7.2-stable_mono_linux.x86_64` for `.NET` tests; standard `4.8` `/home/helier/projects/Godot_v4.8-stable_linux.x86_64` for GDScript `--check-only` / migration.
 > **Active source of truth:** `docs/` + this document.
 >
@@ -566,6 +566,18 @@ overrides; audited at 360×640, 360×800 and 768×1024: no overflow, targets
 and settings are rebuilt in Spanish; Tangram/Blocks are locked with padlock +
 "Próximamente"; legacy `BigButton`/`CompletionModal`/`WinModal` layers removed.
 
+**Step 4 done note:** pure typed GDScript rules ported under
+`minigames/word_search/` (`WordPath`, `DragSelection`, `WordSelection`,
+`WordSearchGenerator`, `HintSystem`, `ShuffleBagSystem`, `WordSearchRun`,
+`DifficultyCatalog`/`DifficultyConfig`, `WordPlacement`, `GenerationResult`) and
+`resources/themes/` (`WordSearchTheme`, `WordBank`), plus `core/Utils.gd`.
+`WordSearchRun` replaces static `WordSearchSession` state. Headless runner
+`tests/run_tests.gd` (exit 0; 2307 assertions passed, 0 failed) covers
+`UT-WS-01..07`, `DragSelection`, `HintSystem`, `ShuffleBag`, difficulty catalog
+and exact C# reference grids/coordinates/selections/shuffle sequences from
+`tests/fixtures/step4_parity.json`. No `Node`/`SceneTree`/`get_node` in pure
+rules; `.tres` data scripts migrated to snake_case fields.
+
 ### 4.3 Locked execution checklist (Steps 0–7)
 
 | Step | Focus | Key actions | Acceptance criterion | Verification |
@@ -574,7 +586,7 @@ and settings are rebuilt in Spanish; Tangram/Blocks are locked with padlock +
 | **1** (done) | `Palette.gd` and visual factory | Added `autoloads/Palette.gd` (global + `WS-*` + aliases/helpers), `core/theme/style_factory.gd`, `core/PaletteTokens.cs` bridge, `ThemeManager.BuildTheme`/`build_theme(theme_id, scope)`; canonical `#4E6077`/`#B0C2CC`; removed color literals from C#/`.tscn`/`.tres`; mapped §3.2 off-palette refs | **Met:** 0 color literals outside `Palette.gd`; 0 scene/`.tres` color overrides; border ≥ 3:1, text ≥ 4.5:1; mono V1 122/122; GDScript `--check-only` clean | Lint + contrast tests + GDScript parse |
 | **2** (done) | Clean branch | Created `migration/gdscript-clean`; removed all C# scripts/projects/solutions/tests, `gdunit4_testadapter_v5/`, gdUnit4 addon, `[dotnet]`, `"C#"` feature and Mono tooling; updated `project.godot` (360×640, `canvas_items`/`expand`, Nearest, splash, five GDScript autoloads); added typed GDScript autoloads (`Palette.gd`, `SaveManager.gd`, `ThemeManager.gd`, `AudioManager.gd`, `SceneManager.gd`); cleaned `.tscn`/`.tres` script refs and created layout dirs `core/ui/`, `scenes/boot/` | **Met:** branch boots headless on standard Godot 4.8 (exit 0); every `.gd` parses cleanly; `rg` returns nothing outside docs/agent notes | V2 (`--check-only --script` per file + boot smoke + `rg`) |
 | **3** (done) | Startup and pixel-art UI | Added `scenes/boot/Boot.tscn` as `main_scene` (boot splash, threaded `MainMenu` preload, Spanish progress UI, transition curtain in `SceneManager`); created Theme-variation `TopHud.tscn`, `PixelButton.tscn`, `ResultModal.tscn`; removed legacy duplicated/ad-hoc modal layers; rebuilt menu, difficulty selector, stats and settings in Spanish; locked Tangram/Blocks with padlock + "Próximamente" | **Met:** startup loading path works headless; layouts clean at 360×640, 20:9 and tablet; targets ≥ 56×56; 0 color overrides; contrast/non-color cues; curtain on every navigation | Layout/contrast script + V2 |
-| **4** | Pure GDScript rules | Port in order `WordPath` → `DragSelection` → `WordSelection` → `WordSearchGenerator` → `HintSystem` → `ShuffleBagSystem` → `DifficultyCatalog/Config`; replace static `WordSearchSession` with per-game `WordSearchRun`; strict typing (`var grid: Array[String] = []`, `func check_word(word: String) -> bool:`), seeded `RandomNumberGenerator`, no `get_node`/`Node`/`SceneTree`; runner `tests/run_tests.gd` exits ≠ 0 and uses C# vectors (`UT-WS-01..07`, `DragSelection`, `HintSystem`, `ShuffleBag`) | 0 parity failures; same grid/coordinates for same seeds; 0 parser errors; 0 static state between games | V2 (`--check-only` + runner) |
+| **4** (done) | Pure GDScript rules | Ported `WordPath`, `DragSelection`, `WordSelection`, `WordSearchGenerator`, `HintSystem`, `ShuffleBagSystem`, `DifficultyCatalog/Config`, `WordSearchRun` (per-game, no static session), `WordSearchTheme`/`WordBank`, `WordPlacement`, `GenerationResult`; strict typing, seeded `RandomNumberGenerator`, no `Node`/`SceneTree`/`get_node` in rules; headless `tests/run_tests.gd` + C# parity fixture | **Met:** 0 parity failures (2307 assertions, 0 failed); same grids/coordinates/selections for same seeds; 0 parser errors; no static session state | V2 (`--check-only --quit` + runner + `rg`) |
 | **5** | `MinigameBase` + `GameHost` + Word Search | Implement `MinigameBase` contract (`finished(result: Dictionary)`, `paused_requested()`, `setup(config)`, `start_game()`, `set_paused(active)`); `GameHost` with entry, real pause (`get_tree().paused` + `ResultModal` in `PROCESS_MODE_WHEN_PAUSED`), `SaveManager.register_result`, result modal, retry/menu, cleanup; migrate Word Search (`WordSearchMain` extends `MinigameBase`, drag, 8/10/12/15 board, footer, 3 hints at 3 s, 20 wins, `ResultModal`, no ads) | Full loop menu → selector → game → pause → exit/resume → win → save → menu works; 20 cycles with no leaks or residual state; no `GetNode("/root/...")` inside minigame | V2 + manual smoke |
 | **6** | Sync `/docs` | Apply table §3.4: `docs/spec.md`, `docs/plan.md`, `docs/test.md`, `docs/word_search/{spec,plan,test,art_direction}.md`, `docs/art_direction.md`, `docs/readme.md`, `README.md`; resolve `plan_audit.md` (create or remove links); unify typed GDScript, `MinigameBase`, `GameHost`, `Palette.gd`, `TopHud`, `PixelButton`, `ResultModal`, 3 s hint, `WS-*`, headless GDScript runner; real checkboxes | 0 C#/GDScript or cold/warm palette contradictions in `docs/` and `plans`; 0 broken links to `images/` or nonexistent files | Cross-review + `rg` |
 | **7** | Final verification and non-.NET export | Run V1 (if C# kept as reference) and V2; export Android/desktop with standard templates, no .NET templates/runtime; smoke test: startup with loading screen, menu, full Word Search, stats/settings, save; close P0/P1 in this document | V1: 0 W / 0 E and 0 regressions; V2: 0 parser errors/warnings, 0 failed tests, C# parity; APK/export without `.NET`; P0/P1 closed | V1 + V2 + export/smoke |

@@ -1,12 +1,15 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://minigames/word_search/DifficultyConfig.gd" id="1_script"]
 
 [resource]
-Id = "maestro"
-DisplayName = "Maestro"
-GridSize = 15
-TargetWords = 20
-MinimumWords = 16
-Directions = Array[Vector2i]([Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(-1, 0), Vector2i(0, -1), Vector2i(-1, -1), Vector2i(1, -1)])
-CategoryCount = 4
-ParSeconds = 720
-PreviousLevelId = "dificil"
+script = ExtResource("1_script")
+id = "maestro"
+display_name = "Maestro"
+grid_size = 15
+target_words = 20
+minimum_words = 16
+directions = Array[Vector2i]([Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(-1, 0), Vector2i(0, -1), Vector2i(-1, -1), Vector2i(1, -1)])
+category_count = 4
+par_seconds = 720
+previous_level_id = "dificil"

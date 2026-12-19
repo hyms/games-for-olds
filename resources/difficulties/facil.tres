@@ -1,12 +1,15 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://minigames/word_search/DifficultyConfig.gd" id="1_script"]
 
 [resource]
-Id = "facil"
-DisplayName = "Fácil"
-GridSize = 8
-TargetWords = 5
-MinimumWords = 4
-Directions = Array[Vector2i]([Vector2i(1, 0), Vector2i(0, 1)])
-CategoryCount = 1
-ParSeconds = 240
-PreviousLevelId = ""
+script = ExtResource("1_script")
+id = "facil"
+display_name = "Fácil"
+grid_size = 8
+target_words = 5
+minimum_words = 4
+directions = Array[Vector2i]([Vector2i(1, 0), Vector2i(0, 1)])
+category_count = 1
+par_seconds = 240
+previous_level_id = ""
