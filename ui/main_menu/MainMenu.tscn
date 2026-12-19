@@ -1,6 +1,5 @@
-[gd_scene load_steps=5 format=3 uid="uid://mainmenu-redesign001"]
+[gd_scene load_steps=4 format=3 uid="uid://mainmenu-redesign001"]
 
-[ext_resource type="Script" path="res://ui/main_menu/MainMenu.cs" id="2_script"]
 [ext_resource type="PackedScene" uid="uid://d2v8xgk5q1m0h" path="res://ui/components/BigButton.tscn" id="3_bigbtn"]
 [ext_resource type="PackedScene" path="res://ui/main_menu/GameCard.tscn" id="4_gamecard"]
 [ext_resource type="Texture2D" path="res://assets/icons/exit.png" id="5_exit"]
@@ -12,7 +11,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("2_script")
 
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 2
@@ -65,10 +63,7 @@ text = ""
 icon = ExtResource("5_exit")
 expand_icon = false
 custom_minimum_size = Vector2(56, 56)
-CompactSquare = true
 tooltip_text = "Salir"
-ButtonVariant = 0
-AllowCompactHeight = true
 
 [node name="Subtitle" type="Label" parent="Margin/VBox" unique_name_in_owner=true]
 layout_mode = 2
@@ -140,8 +135,6 @@ size_flags_horizontal = 1
 size_flags_vertical = 0
 custom_minimum_size = Vector2(0, 48)
 text = "Estadísticas"
-ButtonVariant = 1
-AllowCompactHeight = true
 
 [node name="%BtnSettings" parent="Margin/VBox/SecondaryRow" instance=ExtResource("3_bigbtn")]
 unique_name_in_owner = true
@@ -150,5 +143,3 @@ size_flags_horizontal = 1
 size_flags_vertical = 0
 custom_minimum_size = Vector2(0, 48)
 text = "Ajustes"
-ButtonVariant = 1
-AllowCompactHeight = true

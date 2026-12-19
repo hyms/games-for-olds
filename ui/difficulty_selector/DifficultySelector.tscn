@@ -1,6 +1,5 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
-[ext_resource type="Script" path="res://ui/difficulty_selector/DifficultySelector.cs" id="2_script"]
 [ext_resource type="PackedScene" uid="uid://d2v8xgk5q1m0h" path="res://ui/components/BigButton.tscn" id="3_bigbtn"]
 [ext_resource type="Texture2D" path="res://assets/icons/back.png" id="4_back"]
 [ext_resource type="FontFile" path="res://assets/fonts/PressStart2P.ttf" id="10_press"]
@@ -13,7 +12,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("2_script")
 
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 2
@@ -52,13 +50,10 @@ layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 1
 custom_minimum_size = Vector2(0, 48)
-IconPosition = 0
-Scope = 1
 text = "Atrás"
 icon = ExtResource("4_back")
 expand_icon = false
 tooltip_text = "Volver al menú principal"
-ButtonVariant = 0
 
 [node name="Title" type="Label" parent="Margin/VBox"]
 layout_mode = 2

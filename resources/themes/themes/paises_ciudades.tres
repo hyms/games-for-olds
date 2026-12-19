@@ -1,9 +1,6 @@
-[gd_resource type="Resource" script_class="WordSearchTheme" load_steps=2 format=3 uid="uid://b8qkm3xp4w7th"]
-
-[ext_resource type="Script" path="res://resources/themes/WordSearchTheme.cs" id="1_bank"]
+[gd_resource type="Resource" format=3 uid="uid://b8qkm3xp4w7th"]
 
 [resource]
-script = ExtResource("1_bank")
 CategoryId = "paises_ciudades"
 ThemeName = "Países y Geografía"
 Description = "Países, capitales y lugares del mundo"

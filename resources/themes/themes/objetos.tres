@@ -1,9 +1,6 @@
-[gd_resource type="Resource" script_class="WordSearchTheme" load_steps=2 format=3 uid="uid://xjv4p8k5m3qh"]
-
-[ext_resource type="Script" path="res://resources/themes/WordSearchTheme.cs" id="1_bank"]
+[gd_resource type="Resource" format=3 uid="uid://xjv4p8k5m3qh"]
 
 [resource]
-script = ExtResource("1_bank")
 CategoryId = "objetos"
 ThemeName = "Cosas del Hogar"
 Description = "Muebles, utensilios y enseres de casa"

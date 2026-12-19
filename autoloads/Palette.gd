@@ -145,6 +145,9 @@ static func found_color(theme_id: String = "classic", scope: String = "word_sear
 		return color_of(&"ws_acento")
 	return color_of(&"turquesa") if theme_id != "dark_contrast" else color_of(&"amarillo")
 
+func _ready() -> void:
+	validate_tokens()
+
 func color(token: StringName, scope: StringName = &"") -> Color:
 	return color_of(token, scope)
 
@@ -160,9 +163,18 @@ func all_tokens() -> Array[StringName]:
 		keys.append(key)
 	return keys
 
+func _is_known_token(token: StringName) -> bool:
+	if TOKENS.has(token):
+		return true
+	for scope: StringName in SCOPES.keys():
+		var scope_tokens: Dictionary = SCOPES[scope]
+		if scope_tokens.has(token):
+			return true
+	return false
+
 func validate_tokens() -> bool:
 	for alias: StringName in ALIASES.keys():
-		if not TOKENS.has(_resolve(alias)):
+		if not _is_known_token(_resolve(alias)):
 			push_error("Palette alias unresolved: %s" % alias)
 			return false
 	for scope: StringName in SCOPES.keys():
@@ -170,5 +182,11 @@ func validate_tokens() -> bool:
 		for token: StringName in scope_tokens.keys():
 			if not (scope_tokens[token] is Color):
 				push_error("Palette scope token invalid: %s/%s" % [scope, token])
+				return false
+	for scope: StringName in SCOPE_ALIASES.keys():
+		var aliases: Dictionary = SCOPE_ALIASES[scope]
+		for token: StringName in aliases.keys():
+			if not _is_known_token(_resolve(token, scope)):
+				push_error("Palette scope alias unresolved: %s/%s" % [scope, token])
 				return false
 	return true

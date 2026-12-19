@@ -1,9 +1,6 @@
-[gd_resource type="Resource" script_class="DifficultyConfig" load_steps=2 format=3]
-
-[ext_resource type="Script" path="res://minigames/word_search/DifficultyConfig.cs" id="1_level"]
+[gd_resource type="Resource" format=3]
 
 [resource]
-script = ExtResource("1_level")
 Id = "medio"
 DisplayName = "Medio"
 GridSize = 10

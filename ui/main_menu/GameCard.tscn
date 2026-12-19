@@ -1,12 +1,10 @@
-[gd_scene load_steps=2 format=3 uid="uid://gamecardtscn001"]
+[gd_scene load_steps=1 format=3 uid="uid://gamecardtscn001"]
 
-[ext_resource type="Script" path="res://ui/main_menu/GameCard.cs" id="2_script"]
 
 [node name="GameCard" type="Button"]
 custom_minimum_size = Vector2(200, 260)
 size_flags_horizontal = 1
 size_flags_vertical = 0
-script = ExtResource("2_script")
 text = ""
 
 [node name="Content" type="VBoxContainer" parent="."]

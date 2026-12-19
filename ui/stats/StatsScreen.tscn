@@ -1,51 +1,53 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=2 format=3]
 
 [ext_resource type="PackedScene" path="res://ui/components/BigButton.tscn" id="2_bigbtn"]
 
-[node name="StatsScreen" type="Control">
+[node name="StatsScreen" type="Control"]
 layout_mode = 5
 size_flags_horizontal = 1
 size_flags_vertical = 1
 
-[node name="MarginContainer" type="MarginContainer" parent=".">
+[node name="MarginContainer" type="MarginContainer" parent="."]
 theme_override_constants/margin_left = 16
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_top = 16
 theme_override_constants/margin_bottom = 16
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer">
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer"]
 theme_override_constants/separation = 12
 size_flags_horizontal = 3
 size_flags_vertical = 1
 
-[node name="Title" type="Label" parent="VBoxContainer">
+[node name="Title" type="Label" parent="MarginContainer/VBoxContainer"]
 text = "Estadísticas"
 horizontal_alignment = 1
 vertical_alignment = 1
 custom_minimum_size = Vector2(0, 40)
 
-[node name="StatsList" type="VBoxContainer" parent="VBoxContainer">
+[node name="StatsList" type="VBoxContainer" parent="MarginContainer/VBoxContainer"]
 theme_override_constants/separation = 8
 size_flags_horizontal = 3
 size_flags_vertical = 1
 
-[node name="EmptyLabel" type="Label" parent="StatsList">
+[node name="EmptyLabel" type="Label" parent="MarginContainer/VBoxContainer/StatsList"]
 visible = false
 text = "No hay estadísticas disponibles."
 horizontal_alignment = 1
 
-[node name="BtnBox" type="HBoxContainer" parent="VBoxContainer">
+[node name="BtnBox" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
 theme_override_constants/separation = 12
 size_flags_horizontal = 3
 size_flags_vertical = 0
 alignment = 2
 
-[node name="%BtnReset" parent="BtnBox" instance=ExtResource("2_bigbtn")]
+[node name="BtnReset" parent="MarginContainer/VBoxContainer/BtnBox" instance=ExtResource("2_bigbtn")]
+unique_name_in_owner = true
 text = "Reiniciar estadísticas"
 size_flags_horizontal = 1
 
-[node name="%BtnBack" parent="BtnBox" instance=ExtResource("2_bigbtn")]
+[node name="BtnBack" parent="MarginContainer/VBoxContainer/BtnBox" instance=ExtResource("2_bigbtn")]
+unique_name_in_owner = true
 text = "Volver al menú"
 size_flags_horizontal = 1
 
-[node name="DialogContainer" type="Node" parent=".">
+[node name="DialogContainer" type="Node" parent="."]

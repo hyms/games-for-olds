@@ -1,24 +1,10 @@
 # ============================================================================
 # Godot 4.x — Clásicos Mente Activa 2D
-# Basado en la plantilla oficial de GitHub (Godot.gitignore) y en la guía de
-# control de versiones de Godot 4.1+:
-# https://docs.godotengine.org/en/stable/tutorials/best_practices/version_control_systems.html
-#
-# SÍ se versionan (NO agregar estas reglas):
-#   - project.godot
-#   - export_presets.cfg (desde Godot 4.1 ya no contiene credenciales)
-#   - *.uid (referencias estables de recursos en Godot 4.4+; incluidos los de
-#     addons/gdUnit4, para que las referencias no cambien entre máquinas)
-#   - *.import (metadatos de importación: acompañan a ttf/png y deben ir en el repo)
-#   - *.tscn, *.tres, *.cs, *.csproj, *.md, *.cfg, *.py propios
-#   - addons/ (dependencias del editor, incluido GdUnit4)
-#
-# La carpeta docs/ lleva su propio .gdignore: Godot no importa ni exporta
-# la plantilla JPEG de referencia ni la documentación.
+# Standard Godot project (typed GDScript) on migration/gdscript-clean.
 # ============================================================================
 
 # ---------------------------------------------------------------------------
-# Caché y datos generados por el editor
+# Editor and import caches
 # ---------------------------------------------------------------------------
 .godot/
 .import/
@@ -26,7 +12,7 @@
 *.translation
 
 # ---------------------------------------------------------------------------
-# Credenciales de exportación (NUNCA versionar)
+# Export credentials (never versioned)
 # ---------------------------------------------------------------------------
 export_credentials.cfg
 *.keystore
@@ -34,7 +20,7 @@ export_credentials.cfg
 keystore.properties
 
 # ---------------------------------------------------------------------------
-# Exportaciones y builds
+# Exports and builds
 # ---------------------------------------------------------------------------
 build/
 builds/
@@ -47,49 +33,30 @@ export/
 *.exe
 
 # ---------------------------------------------------------------------------
-# Android (carpeta generada por el editor al instalar la plantilla de build)
-# Si se personaliza el build de Android, eliminar esta regla y versionar solo
-# los archivos propios (gradle.properties, build.gradle, etc.).
+# Android generated build folder
 # ---------------------------------------------------------------------------
 /android/
 
 # ---------------------------------------------------------------------------
-# .NET / C# (Godot 4.7 .NET)
+# Test reports
 # ---------------------------------------------------------------------------
-# .godot/ (arriba) ya cubre .godot/mono/temp con los binarios de compilación.
-.mono/
-data_*/
-mono_crash.*.json
-~*.dll
-bin/
-obj/
-TestResults/
-*.trx
-
-# ---------------------------------------------------------------------------
-# Pruebas (GdUnit4)
-# ---------------------------------------------------------------------------
-# Informes HTML/XML que genera GdUnit4 en cada ejecución (res://reports/)
 reports/
-# Cobertura de pruebas (futuro)
 coverage/
 
 # ---------------------------------------------------------------------------
-# Python (herramientas de generación de assets en tools/)
+# Python tools
 # ---------------------------------------------------------------------------
 __pycache__/
 *.py[cod]
 
 # ---------------------------------------------------------------------------
-# JavaScript / Node (futuro; el proyecto usa SOLO pnpm)
+# JavaScript / Node (future; project uses pnpm only)
 # ---------------------------------------------------------------------------
 node_modules/
 
 # ---------------------------------------------------------------------------
-# Temporales y archivos de trabajo sin versionar
+# Temporary work files
 # ---------------------------------------------------------------------------
-# tmp/ → borradores locales (p. ej. plantillas de imagen antes de moverlas a
-# docs/ o assets/). No versionar.
 tmp/
 *.tmp
 *.bak
@@ -98,13 +65,13 @@ tmp/
 *.log
 
 # ---------------------------------------------------------------------------
-# Skills del agente (generadas localmente, no se versionan)
+# Locally generated agent notes/skills (not versioned)
 # ---------------------------------------------------------------------------
-.agents/skills/
+.agents/
 skills/
 
 # ---------------------------------------------------------------------------
-# Sistema operativo
+# Operating system
 # ---------------------------------------------------------------------------
 .DS_Store
 ._*
@@ -113,7 +80,7 @@ desktop.ini
 *~
 
 # ---------------------------------------------------------------------------
-# Editores / IDEs
+# Editors / IDEs
 # ---------------------------------------------------------------------------
 .vscode/
 .idea/
@@ -123,8 +90,3 @@ desktop.ini
 *.suo
 *.user
 *.userprefs
-
-# Generado por gdUnit4.test.adapter en cada ejecución
-gdunit4_testadapter_*/
-
-.agents/

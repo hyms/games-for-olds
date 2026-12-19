@@ -1,14 +1,10 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=6 format=3]
 
-[ext_resource type="Script" path="res://minigames/word_search/WordSearchMain.cs" id="2_script"]
 [ext_resource type="PackedScene" uid="uid://d2v8xgk5q1m0h" path="res://ui/components/BigButton.tscn" id="3_bigbtn"]
 [ext_resource type="Texture2D" path="res://assets/icons/back.png" id="4_back"]
 [ext_resource type="Texture2D" path="res://assets/icons/pause.png" id="5_pause"]
 [ext_resource type="FontFile" path="res://assets/fonts/PressStart2P.ttf" id="6_press"]
 [ext_resource type="FontFile" path="res://assets/fonts/VCR_OSD_Mono.ttf" id="8_vcr"]
-[ext_resource type="Script" uid="uid://dq4klv01b0mpb" path="res://minigames/word_search/WordsPanel.cs" id="9_words"]
-[ext_resource type="Script" uid="uid://bjfarpdk24421" path="res://core/ui/CompletionModal.cs" id="11_completion"]
-[ext_resource type="Script" path="res://core/SafeAreaManager.cs" id="10_safearea"]
 
 [node name="WordSearchMain" type="Control"]
 layout_mode = 3
@@ -17,12 +13,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("2_script")
 
 [node name="SafeAreaManager" type="Node" parent="."]
-script = ExtResource("10_safearea")
-PanelId = "word_search"
-TargetMarginPath = NodePath("../MarginContainer")
 
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
@@ -88,12 +80,8 @@ custom_minimum_size = Vector2(0, 52)
 theme_override_constants/separation = 8
 
 [node name="BtnBack" parent="MarginContainer/VBoxContainer/NavRow" instance=ExtResource("3_bigbtn")]
-ButtonVariant = 0
 unique_name_in_owner = true
 layout_mode = 1
-Scope = 1
-IconPosition = 0
-AllowCompactHeight = true
 grow_horizontal = 0
 size_flags_vertical = 4
 tooltip_text = "Volver al selector de dificultad"
@@ -157,12 +145,8 @@ size_flags_horizontal = 3
 mouse_filter = 2
 
 [node name="BtnPause" parent="MarginContainer/VBoxContainer/NavRow" instance=ExtResource("3_bigbtn")]
-ButtonVariant = 0
 unique_name_in_owner = true
 layout_mode = 1
-Scope = 1
-IconPosition = 1
-AllowCompactHeight = true
 grow_horizontal = 0
 size_flags_vertical = 4
 tooltip_text = "Pausar la partida"
@@ -190,7 +174,6 @@ layout_mode = 2
 size_flags_vertical = 0
 theme_override_constants/margin_left = 8
 theme_override_constants/margin_right = 8
-script = ExtResource("9_words")
 
 [node name="PauseModal" type="PanelContainer" parent="."]
 unique_name_in_owner = true
@@ -232,7 +215,6 @@ alignment = 1
 theme_override_constants/separation = 8
 
 [node name="BtnZoomOut" parent="PauseModal/Center/PauseCard/VBox/ZoomRow" instance=ExtResource("3_bigbtn")]
-ButtonVariant = 0
 unique_name_in_owner = true
 layout_mode = 1
 custom_minimum_size = Vector2(56, 56)
@@ -243,7 +225,6 @@ expand_icon = false
 text = "−"
 
 [node name="BtnZoomIn" parent="PauseModal/Center/PauseCard/VBox/ZoomRow" instance=ExtResource("3_bigbtn")]
-ButtonVariant = 0
 unique_name_in_owner = true
 layout_mode = 1
 custom_minimum_size = Vector2(56, 56)
@@ -254,7 +235,6 @@ expand_icon = false
 text = "+"
 
 [node name="BtnResume" parent="PauseModal/Center/PauseCard/VBox" instance=ExtResource("3_bigbtn")]
-ButtonVariant = 1
 unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(0, 56)
@@ -262,7 +242,6 @@ size_flags_horizontal = 3
 text = "Continuar"
 
 [node name="BtnHint" parent="PauseModal/Center/PauseCard/VBox" instance=ExtResource("3_bigbtn")]
-ButtonVariant = 1
 unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(0, 56)
@@ -270,7 +249,6 @@ size_flags_horizontal = 3
 text = "Pista (3)"
 
 [node name="BtnHelp" parent="PauseModal/Center/PauseCard/VBox" instance=ExtResource("3_bigbtn")]
-ButtonVariant = 1
 unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(0, 56)
@@ -278,7 +256,6 @@ size_flags_horizontal = 3
 text = "Ayuda"
 
 [node name="BtnReset" parent="PauseModal/Center/PauseCard/VBox" instance=ExtResource("3_bigbtn")]
-ButtonVariant = 1
 unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(0, 56)
@@ -286,17 +263,13 @@ size_flags_horizontal = 3
 text = "Reiniciar partida"
 
 [node name="BtnPauseMenu" parent="PauseModal/Center/PauseCard/VBox" instance=ExtResource("3_bigbtn")]
-ButtonVariant = 1
 unique_name_in_owner = true
 layout_mode = 2
-Scope = 1
-IconPosition = 1
 size_flags_horizontal = 3
 text = "Salir al menú principal"
 
 [node name="WinModal" type="PanelContainer" parent="."]
 unique_name_in_owner = true
-script = ExtResource("11_completion")
 visible = false
 z_index = 11
 layout_mode = 1
@@ -357,7 +330,6 @@ theme_override_fonts/font = ExtResource("8_vcr")
 theme_override_font_sizes/font_size = 18
 
 [node name="BtnNextGame" parent="WinModal/Center/WinCard/VBox" instance=ExtResource("3_bigbtn")]
-ButtonVariant = 1
 unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(0, 56)
@@ -365,7 +337,6 @@ size_flags_horizontal = 3
 text = "Siguiente partida"
 
 [node name="BtnWinMenu" parent="WinModal/Center/WinCard/VBox" instance=ExtResource("3_bigbtn")]
-ButtonVariant = 1
 unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(0, 56)

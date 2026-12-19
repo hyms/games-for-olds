@@ -17,19 +17,18 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 config/name="Clásicos Mente Activa 2D"
 config/version="0.4.0"
 run/main_scene="res://ui/main_menu/MainMenu.tscn"
-config/features=PackedStringArray("4.7", "C#", "Forward Plus")
-boot_splash/show_image=false
+config/features=PackedStringArray("4.8", "Forward Plus")
+boot_splash/show_image=true
 config/icon="res://assets/icon.png"
 config/android/package="com.helier.clasicosmenteactiva2d"
 
 [autoload]
 
 Palette="*res://autoloads/Palette.gd"
-SaveManager="*res://core/SaveManager.cs"
-ThemeManager="*res://core/ThemeManager.cs"
-AudioManager="*res://core/AudioManager.cs"
-AdManager="*res://core/AdManager.cs"
-SceneManager="*res://autoloads/SceneManager.cs"
+SaveManager="*res://core/SaveManager.gd"
+ThemeManager="*res://core/ThemeManager.gd"
+AudioManager="*res://core/AudioManager.gd"
+SceneManager="*res://autoloads/SceneManager.gd"
 
 [display]
 
@@ -39,20 +38,11 @@ window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=1
 
-[dotnet]
-
-project/assembly_name="ClasicosMenteActiva2D"
-
-[editor_plugins]
-
-enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg")
-
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0
 renderer/rendering_method="mobile"
 textures/vram_compression/import_etc2_astc=true
-environment/defaults/default_clear_color=Color(1, 1, 1, 1)
 textures/vram_compression/import_etc=true
 textures/vram_compression/import_astc=true
 textures/vram_compression/import_bc=false
