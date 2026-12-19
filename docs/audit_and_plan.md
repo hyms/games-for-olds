@@ -7,7 +7,7 @@
 >
 > **Audited base:** current `main` · Godot 4.7.2 project (.NET 10 / Mono)
 > **Status:** audit complete; document consolidated (Phases 1–4 + Final); **Steps 0–2 complete**.
-> **Baseline:** V1 C# reference on `main` — build `0 Warning(s), 0 Error(s)`; tests `122 passed / 0 failed / 122 total`. V2 clean branch `migration/gdscript-clean` has no .NET code. **Steps 3–4 complete.**
+> **Baseline:** V1 C# reference on `main` — build `0 Warning(s), 0 Error(s)`; tests `122 passed / 0 failed / 122 total`. V2 clean branch `migration/gdscript-clean` has no .NET code. **Steps 3–5 complete.**
 > **Godot binaries:** Mono `4.7.2` `/home/helier/Downloads/Godot_v4.7.2-stable_mono_linux_x86_64/Godot_v4.7.2-stable_mono_linux.x86_64` for `.NET` tests; standard `4.8` `/home/helier/projects/Godot_v4.8-stable_linux.x86_64` for GDScript `--check-only` / migration.
 > **Active source of truth:** `docs/` + this document.
 >
@@ -114,7 +114,7 @@ exist. Only autoloads or the destination scene can usefully listen.
 |----|------|---------|--------|
 | P0-1 | Startup | No loading screen or splash (§1.1) | `scenes/boot/Boot.tscn` + boot splash (Step 3) |
 | P0-2 | Baseline | 6 failing tests | **Resolved in Step 0** — 122 passed / 0 failed |
-| P0-3 | Word Search | Drag selection incomplete per `docs/plan.md` Phase 5; validation inoperative | Close gameplay in `migration/gdscript-clean` (Step 5) |
+| P0-3 | Word Search | Drag selection incomplete per `docs/plan.md` Phase 5; validation inoperative | **Resolved in Step 5** — `WordSearchMain` extends `MinigameBase`, drag/validation/hints/victory/save wired through `GameHost` in `migration/gdscript-clean` |
 
 #### P1 — Important
 
@@ -578,6 +578,21 @@ and exact C# reference grids/coordinates/selections/shuffle sequences from
 `tests/fixtures/step4_parity.json`. No `Node`/`SceneTree`/`get_node` in pure
 rules; `.tres` data scripts migrated to snake_case fields.
 
+**Step 5 done note:** added `core/minigame_base.gd` (`MinigameBase` contract with
+`finished(result: Dictionary)`, `paused_requested()`, `setup`, `start_game`,
+`set_paused`) and `core/game_host.gd` + `scenes/game/GameHost.tscn` (entry,
+real tree pause with `ResultModal` in `PROCESS_MODE_WHEN_PAUSED`, validated
+`SaveManager.register_result` + `save_to_file`, retry/menu cleanup via
+`SceneManager`). Migrated Word Search UI in `minigames/word_search/`
+(`WordSearchMain.gd/.tscn`, `WordSearchBoard.gd`): drag selection, 8/10/12/15
+boards, Spanish HUD/footer, 3 hints with 3 s full-word highlight, zoom, score,
+20-win progression, no ads, and no `/root`/`get_node` coupling to host inside
+the minigame. Difficulty selector launches the game through `SceneManager`.
+Headless smoke `tests/integration/GameHostLoopSmoke.gd` ran the full
+menu -> selector -> game -> pause -> resume/exit -> win -> save -> menu loop
+20 times: `591` checks, `0` failed, `20` wins persisted, orphan nodes stable at
+`0`. P0-3 closed.
+
 ### 4.3 Locked execution checklist (Steps 0–7)
 
 | Step | Focus | Key actions | Acceptance criterion | Verification |
@@ -587,7 +602,7 @@ rules; `.tres` data scripts migrated to snake_case fields.
 | **2** (done) | Clean branch | Created `migration/gdscript-clean`; removed all C# scripts/projects/solutions/tests, `gdunit4_testadapter_v5/`, gdUnit4 addon, `[dotnet]`, `"C#"` feature and Mono tooling; updated `project.godot` (360×640, `canvas_items`/`expand`, Nearest, splash, five GDScript autoloads); added typed GDScript autoloads (`Palette.gd`, `SaveManager.gd`, `ThemeManager.gd`, `AudioManager.gd`, `SceneManager.gd`); cleaned `.tscn`/`.tres` script refs and created layout dirs `core/ui/`, `scenes/boot/` | **Met:** branch boots headless on standard Godot 4.8 (exit 0); every `.gd` parses cleanly; `rg` returns nothing outside docs/agent notes | V2 (`--check-only --script` per file + boot smoke + `rg`) |
 | **3** (done) | Startup and pixel-art UI | Added `scenes/boot/Boot.tscn` as `main_scene` (boot splash, threaded `MainMenu` preload, Spanish progress UI, transition curtain in `SceneManager`); created Theme-variation `TopHud.tscn`, `PixelButton.tscn`, `ResultModal.tscn`; removed legacy duplicated/ad-hoc modal layers; rebuilt menu, difficulty selector, stats and settings in Spanish; locked Tangram/Blocks with padlock + "Próximamente" | **Met:** startup loading path works headless; layouts clean at 360×640, 20:9 and tablet; targets ≥ 56×56; 0 color overrides; contrast/non-color cues; curtain on every navigation | Layout/contrast script + V2 |
 | **4** (done) | Pure GDScript rules | Ported `WordPath`, `DragSelection`, `WordSelection`, `WordSearchGenerator`, `HintSystem`, `ShuffleBagSystem`, `DifficultyCatalog/Config`, `WordSearchRun` (per-game, no static session), `WordSearchTheme`/`WordBank`, `WordPlacement`, `GenerationResult`; strict typing, seeded `RandomNumberGenerator`, no `Node`/`SceneTree`/`get_node` in rules; headless `tests/run_tests.gd` + C# parity fixture | **Met:** 0 parity failures (2307 assertions, 0 failed); same grids/coordinates/selections for same seeds; 0 parser errors; no static session state | V2 (`--check-only --quit` + runner + `rg`) |
-| **5** | `MinigameBase` + `GameHost` + Word Search | Implement `MinigameBase` contract (`finished(result: Dictionary)`, `paused_requested()`, `setup(config)`, `start_game()`, `set_paused(active)`); `GameHost` with entry, real pause (`get_tree().paused` + `ResultModal` in `PROCESS_MODE_WHEN_PAUSED`), `SaveManager.register_result`, result modal, retry/menu, cleanup; migrate Word Search (`WordSearchMain` extends `MinigameBase`, drag, 8/10/12/15 board, footer, 3 hints at 3 s, 20 wins, `ResultModal`, no ads) | Full loop menu → selector → game → pause → exit/resume → win → save → menu works; 20 cycles with no leaks or residual state; no `GetNode("/root/...")` inside minigame | V2 + manual smoke |
+| **5** (done) | `MinigameBase` + `GameHost` + Word Search | Added `core/minigame_base.gd`, `core/game_host.gd` + `scenes/game/GameHost.tscn`; `GameHost` handles entry, real pause (`get_tree().paused` + `ResultModal` `PROCESS_MODE_WHEN_PAUSED`), `SaveManager.register_result` + persist, victory/defeat/retry/menu cleanup via `SceneManager`; migrated `WordSearchMain.gd/.tscn` + `WordSearchBoard.gd` (drag, 8/10/12/15, footer, 3 hints at 3 s, 20 wins, no ads, Spanish UI) | **Met:** full loop menu → selector → game → pause → resume/exit → win → save → menu works; `GameHostLoopSmoke.gd`: 591 checks, 0 failed, 20 cycles, 20 wins saved, orphan nodes 0; no `/root` coupling inside minigame | V2 + headless smoke |
 | **6** | Sync `/docs` | Apply table §3.4: `docs/spec.md`, `docs/plan.md`, `docs/test.md`, `docs/word_search/{spec,plan,test,art_direction}.md`, `docs/art_direction.md`, `docs/readme.md`, `README.md`; resolve `plan_audit.md` (create or remove links); unify typed GDScript, `MinigameBase`, `GameHost`, `Palette.gd`, `TopHud`, `PixelButton`, `ResultModal`, 3 s hint, `WS-*`, headless GDScript runner; real checkboxes | 0 C#/GDScript or cold/warm palette contradictions in `docs/` and `plans`; 0 broken links to `images/` or nonexistent files | Cross-review + `rg` |
 | **7** | Final verification and non-.NET export | Run V1 (if C# kept as reference) and V2; export Android/desktop with standard templates, no .NET templates/runtime; smoke test: startup with loading screen, menu, full Word Search, stats/settings, save; close P0/P1 in this document | V1: 0 W / 0 E and 0 regressions; V2: 0 parser errors/warnings, 0 failed tests, C# parity; APK/export without `.NET`; P0/P1 closed | V1 + V2 + export/smoke |
 

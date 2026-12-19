@@ -4,6 +4,7 @@ extends Control
 signal difficulty_selected(level_id: String)
 
 const PixelButtonScene: PackedScene = preload("res://scenes/ui/components/PixelButton.tscn")
+const GAME_HOST_SCENE: String = "res://scenes/game/GameHost.tscn"
 const LEVELS: Array[Dictionary] = [
 	{"id": "facil", "name": "Fácil", "detail": "8 × 8 · 5 palabras"},
 	{"id": "medio", "name": "Medio", "detail": "10 × 10 · 8 palabras"},
@@ -49,6 +50,14 @@ func _on_level_pressed(level_id: String) -> void:
 	difficulty_selected.emit(level_id)
 	_refresh_roles()
 	status_label.text = "Dificultad seleccionada: %s" % _level_name(level_id)
+	var scene_manager: Node = get_node_or_null("/root/SceneManager") as Node
+	if scene_manager != null and scene_manager.has_method("go_to_game"):
+		scene_manager.call("go_to_game", GAME_HOST_SCENE, {
+			"game_id": "word_search",
+			"level_id": level_id,
+			"difficulty_id": level_id,
+			"seed": -1,
+		})
 
 
 func _level_name(level_id: String) -> String:

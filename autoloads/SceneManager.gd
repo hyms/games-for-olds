@@ -14,6 +14,7 @@ var audio: Node = null
 var _curtain_layer: CanvasLayer = null
 var _curtain: Panel = null
 var _transitioning: bool = false
+var _pending_game_config: Dictionary = {}
 
 
 func _ready() -> void:
@@ -104,6 +105,17 @@ func reload_current() -> void:
 	if current_scene_path.is_empty():
 		return
 	_run_transition(current_scene_path, false, null, true)
+
+
+func go_to_game(path: String, config: Dictionary) -> void:
+	_pending_game_config = config.duplicate(true)
+	go_to(path)
+
+
+func take_pending_game_config() -> Dictionary:
+	var config: Dictionary = _pending_game_config.duplicate(true)
+	_pending_game_config.clear()
+	return config
 
 
 func go_to_main_menu() -> void:
