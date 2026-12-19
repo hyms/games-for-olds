@@ -7,7 +7,7 @@
 >
 > **Audited base:** current `main` · Godot 4.7.2 project (.NET 10 / Mono)
 > **Status:** audit complete; document consolidated (Phases 1–4 + Final); **Steps 0–2 complete**.
-> **Baseline:** V1 C# reference on `main` — build `0 Warning(s), 0 Error(s)`; tests `122 passed / 0 failed / 122 total`. V2 clean branch `migration/gdscript-clean` has no .NET code.
+> **Baseline:** V1 C# reference on `main` — build `0 Warning(s), 0 Error(s)`; tests `122 passed / 0 failed / 122 total`. V2 clean branch `migration/gdscript-clean` has no .NET code. **Step 3 complete.**
 > **Godot binaries:** Mono `4.7.2` `/home/helier/Downloads/Godot_v4.7.2-stable_mono_linux_x86_64/Godot_v4.7.2-stable_mono_linux.x86_64` for `.NET` tests; standard `4.8` `/home/helier/projects/Godot_v4.8-stable_linux.x86_64` for GDScript `--check-only` / migration.
 > **Active source of truth:** `docs/` + this document.
 >
@@ -555,6 +555,17 @@ for every `.gd` file (all exit 0, 0 errors/warnings) and a bounded
 also removed because it shipped C# bridge files; Step 4 adds the headless
 GDScript runner. `AdManager` is not part of the Step 2 autoload set.
 
+**Step 3 done note:** `scenes/boot/Boot.tscn` is `main_scene` (pixel-art
+`boot_splash` image with filtering off, threaded `MainMenu` preload, progress
+bar in Spanish); `SceneManager` owns a
+reusable `TransitionCurtain` on every `go_to`/`go_to_packed` with safe signal
+timing. Reusable `TopHud.tscn`, `PixelButton.tscn`, `ResultModal.tscn` inherit
+Theme type variations from `core/theme/style_factory.gd` (zero scene color
+overrides; audited at 360×640, 360×800 and 768×1024: no overflow, targets
+≥ 56×56, contrast and non-color cues pass). Menu, difficulty selector, stats
+and settings are rebuilt in Spanish; Tangram/Blocks are locked with padlock +
+"Próximamente"; legacy `BigButton`/`CompletionModal`/`WinModal` layers removed.
+
 ### 4.3 Locked execution checklist (Steps 0–7)
 
 | Step | Focus | Key actions | Acceptance criterion | Verification |
@@ -562,7 +573,7 @@ GDScript runner. `AdManager` is not part of the Step 2 autoload set.
 | **0** (done) | Baseline and truth | Run V1; triage 6 failures (`PixelStylesTest` ×3, `ThemeManagerTest` ×1, `WordSearchGeneratorExtraTest` ×1, `WordSearchZoomConfettiTest` ×1); update `docs/plan.md` D7/D8/D9 and real autoloads | **Met:** baseline recorded; 6 failures fixed; only `docs/` updated; no Step 1/2 work started | V1: build 0 W / 0 E; tests 122 passed / 0 failed / 122 total |
 | **1** (done) | `Palette.gd` and visual factory | Added `autoloads/Palette.gd` (global + `WS-*` + aliases/helpers), `core/theme/style_factory.gd`, `core/PaletteTokens.cs` bridge, `ThemeManager.BuildTheme`/`build_theme(theme_id, scope)`; canonical `#4E6077`/`#B0C2CC`; removed color literals from C#/`.tscn`/`.tres`; mapped §3.2 off-palette refs | **Met:** 0 color literals outside `Palette.gd`; 0 scene/`.tres` color overrides; border ≥ 3:1, text ≥ 4.5:1; mono V1 122/122; GDScript `--check-only` clean | Lint + contrast tests + GDScript parse |
 | **2** (done) | Clean branch | Created `migration/gdscript-clean`; removed all C# scripts/projects/solutions/tests, `gdunit4_testadapter_v5/`, gdUnit4 addon, `[dotnet]`, `"C#"` feature and Mono tooling; updated `project.godot` (360×640, `canvas_items`/`expand`, Nearest, splash, five GDScript autoloads); added typed GDScript autoloads (`Palette.gd`, `SaveManager.gd`, `ThemeManager.gd`, `AudioManager.gd`, `SceneManager.gd`); cleaned `.tscn`/`.tres` script refs and created layout dirs `core/ui/`, `scenes/boot/` | **Met:** branch boots headless on standard Godot 4.8 (exit 0); every `.gd` parses cleanly; `rg` returns nothing outside docs/agent notes | V2 (`--check-only --script` per file + boot smoke + `rg`) |
-| **3** | Startup and pixel-art UI | Implement `scenes/boot/Boot.tscn` (`main_scene`, splash + `ResourceLoader.load_threaded_request` of `MainMenu`, progress bar, transition); create `TopHud.tscn`, `PixelButton.tscn`, `ResultModal.tscn` with `Theme` type variations; remove duplicate `BigButton`/`PixelButton` and ad-hoc `CompletionModal`/`WinModal`; rebuild menu, selector, stats, settings; lock Tangram/Blocks | Loading screen visible at startup; 360×640, 20:9, tablet with no overflow; targets ≥ 56×56; 0 color overrides; transition on every `SceneManager.GoTo` | Editor smoke + V2 |
+| **3** (done) | Startup and pixel-art UI | Added `scenes/boot/Boot.tscn` as `main_scene` (boot splash, threaded `MainMenu` preload, Spanish progress UI, transition curtain in `SceneManager`); created Theme-variation `TopHud.tscn`, `PixelButton.tscn`, `ResultModal.tscn`; removed legacy duplicated/ad-hoc modal layers; rebuilt menu, difficulty selector, stats and settings in Spanish; locked Tangram/Blocks with padlock + "Próximamente" | **Met:** startup loading path works headless; layouts clean at 360×640, 20:9 and tablet; targets ≥ 56×56; 0 color overrides; contrast/non-color cues; curtain on every navigation | Layout/contrast script + V2 |
 | **4** | Pure GDScript rules | Port in order `WordPath` → `DragSelection` → `WordSelection` → `WordSearchGenerator` → `HintSystem` → `ShuffleBagSystem` → `DifficultyCatalog/Config`; replace static `WordSearchSession` with per-game `WordSearchRun`; strict typing (`var grid: Array[String] = []`, `func check_word(word: String) -> bool:`), seeded `RandomNumberGenerator`, no `get_node`/`Node`/`SceneTree`; runner `tests/run_tests.gd` exits ≠ 0 and uses C# vectors (`UT-WS-01..07`, `DragSelection`, `HintSystem`, `ShuffleBag`) | 0 parity failures; same grid/coordinates for same seeds; 0 parser errors; 0 static state between games | V2 (`--check-only` + runner) |
 | **5** | `MinigameBase` + `GameHost` + Word Search | Implement `MinigameBase` contract (`finished(result: Dictionary)`, `paused_requested()`, `setup(config)`, `start_game()`, `set_paused(active)`); `GameHost` with entry, real pause (`get_tree().paused` + `ResultModal` in `PROCESS_MODE_WHEN_PAUSED`), `SaveManager.register_result`, result modal, retry/menu, cleanup; migrate Word Search (`WordSearchMain` extends `MinigameBase`, drag, 8/10/12/15 board, footer, 3 hints at 3 s, 20 wins, `ResultModal`, no ads) | Full loop menu → selector → game → pause → exit/resume → win → save → menu works; 20 cycles with no leaks or residual state; no `GetNode("/root/...")` inside minigame | V2 + manual smoke |
 | **6** | Sync `/docs` | Apply table §3.4: `docs/spec.md`, `docs/plan.md`, `docs/test.md`, `docs/word_search/{spec,plan,test,art_direction}.md`, `docs/art_direction.md`, `docs/readme.md`, `README.md`; resolve `plan_audit.md` (create or remove links); unify typed GDScript, `MinigameBase`, `GameHost`, `Palette.gd`, `TopHud`, `PixelButton`, `ResultModal`, 3 s hint, `WS-*`, headless GDScript runner; real checkboxes | 0 C#/GDScript or cold/warm palette contradictions in `docs/` and `plans`; 0 broken links to `images/` or nonexistent files | Cross-review + `rg` |

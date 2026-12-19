@@ -1,0 +1,83 @@
+[gd_scene load_steps=2 format=3 uid="uid://bootscene000001"]
+
+[ext_resource type="Script" path="res://core/boot.gd" id="1_script"]
+
+[node name="Boot" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Background" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"WoodBackdrop"
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 32
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 32
+
+[node name="Center" type="CenterContainer" parent="Margin"]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="Margin/Center"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 16
+
+[node name="TitlePlate" type="PanelContainer" parent="Margin/Center/VBox"]
+layout_mode = 2
+theme_type_variation = &"WarmTitlePlate"
+
+[node name="Title" type="Label" parent="Margin/Center/VBox/TitlePlate"]
+layout_mode = 2
+theme_type_variation = &"MenuTitle"
+text = "CLÁSICOS MENTE ACTIVA 2D"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Card" type="PanelContainer" parent="Margin/Center/VBox"]
+layout_mode = 2
+theme_type_variation = &"WarmCard"
+
+[node name="CardVBox" type="VBoxContainer" parent="Margin/Center/VBox/Card"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="StatusLabel" type="Label" parent="Margin/Center/VBox/Card/CardVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ScreenSubtitle"
+text = "Cargando..."
+horizontal_alignment = 1
+
+[node name="ProgressBar" type="ProgressBar" parent="Margin/Center/VBox/Card/CardVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+show_percentage = false
+theme_type_variation = &"BootProgress"
+
+[node name="Hint" type="Label" parent="Margin/Center/VBox/Card/CardVBox"]
+layout_mode = 2
+theme_type_variation = &"ScreenHint"
+text = "Preparando los minijuegos..."
+horizontal_alignment = 1
+autowrap_mode = 3

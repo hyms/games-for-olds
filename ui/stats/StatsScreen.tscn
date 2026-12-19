@@ -1,53 +1,84 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=5 format=3 uid="uid://statsscreen00001"]
 
-[ext_resource type="PackedScene" path="res://ui/components/BigButton.tscn" id="2_bigbtn"]
+[ext_resource type="Script" path="res://ui/stats/StatsScreen.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/TopHud.tscn" id="2_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/PixelButton.tscn" id="3_button"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/ResultModal.tscn" id="4_modal"]
 
 [node name="StatsScreen" type="Control"]
-layout_mode = 5
-size_flags_horizontal = 1
-size_flags_vertical = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
 
-[node name="MarginContainer" type="MarginContainer" parent="."]
+[node name="Background" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"WoodBackdrop"
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_constants/margin_left = 16
-theme_override_constants/margin_right = 16
 theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 16
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer"]
+[node name="VBox" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
 theme_override_constants/separation = 12
-size_flags_horizontal = 3
-size_flags_vertical = 1
 
-[node name="Title" type="Label" parent="MarginContainer/VBoxContainer"]
-text = "Estadísticas"
-horizontal_alignment = 1
-vertical_alignment = 1
-custom_minimum_size = Vector2(0, 40)
-
-[node name="StatsList" type="VBoxContainer" parent="MarginContainer/VBoxContainer"]
-theme_override_constants/separation = 8
-size_flags_horizontal = 3
-size_flags_vertical = 1
-
-[node name="EmptyLabel" type="Label" parent="MarginContainer/VBoxContainer/StatsList"]
-visible = false
-text = "No hay estadísticas disponibles."
-horizontal_alignment = 1
-
-[node name="BtnBox" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
-theme_override_constants/separation = 12
-size_flags_horizontal = 3
-size_flags_vertical = 0
-alignment = 2
-
-[node name="BtnReset" parent="MarginContainer/VBoxContainer/BtnBox" instance=ExtResource("2_bigbtn")]
+[node name="TopHud" parent="Margin/VBox" instance=ExtResource("2_hud")]
 unique_name_in_owner = true
-text = "Reiniciar estadísticas"
-size_flags_horizontal = 1
+layout_mode = 2
 
-[node name="BtnBack" parent="MarginContainer/VBoxContainer/BtnBox" instance=ExtResource("2_bigbtn")]
+[node name="Scroll" type="ScrollContainer" parent="Margin/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="StatsList" type="VBoxContainer" parent="Margin/VBox/Scroll"]
 unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="BtnBox" type="HBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="BtnReset" parent="Margin/VBox/BtnBox" instance=ExtResource("3_button")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PixelButtonDanger"
+button_role = &"danger"
+text = "Reiniciar"
+tooltip_text = "Reiniciar estadísticas"
+
+[node name="BtnBack" parent="Margin/VBox/BtnBox" instance=ExtResource("3_button")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_horizontal = 3
 text = "Volver al menú"
-size_flags_horizontal = 1
+tooltip_text = "Volver al menú principal"
 
-[node name="DialogContainer" type="Node" parent="."]
+[node name="ResultModal" parent="." instance=ExtResource("4_modal")]
+unique_name_in_owner = true
+layout_mode = 1

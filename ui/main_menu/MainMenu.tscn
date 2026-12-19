@@ -1,26 +1,28 @@
-[gd_scene load_steps=4 format=3 uid="uid://mainmenu-redesign001"]
+[gd_scene load_steps=5 format=3 uid="uid://mainmenu-redesign001"]
 
-[ext_resource type="PackedScene" uid="uid://d2v8xgk5q1m0h" path="res://ui/components/BigButton.tscn" id="3_bigbtn"]
-[ext_resource type="PackedScene" path="res://ui/main_menu/GameCard.tscn" id="4_gamecard"]
-[ext_resource type="Texture2D" path="res://assets/icons/exit.png" id="5_exit"]
+[ext_resource type="Script" path="res://ui/main_menu/MainMenu.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/PixelButton.tscn" id="2_button"]
+[ext_resource type="PackedScene" path="res://ui/main_menu/GameCard.tscn" id="3_card"]
+[ext_resource type="Texture2D" path="res://assets/icons/exit.png" id="4_exit"]
 
-[node name="MainMenu" type="Control" unique_id=1235611808]
+[node name="MainMenu" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_script")
 
-[node name="Background" type="ColorRect" parent="."]
-layout_mode = 2
+[node name="Background" type="Panel" parent="."]
+layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-z_index = -1
 mouse_filter = 2
+theme_type_variation = &"WoodBackdrop"
 
 [node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -36,110 +38,121 @@ theme_override_constants/margin_bottom = 16
 
 [node name="VBox" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
-theme_override_constants/separation = 18
-alignment = 1
+theme_override_constants/separation = 12
 
 [node name="TopBar" type="HBoxContainer" parent="Margin/VBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 1
-theme_override_constants/separation = 0
+theme_override_constants/separation = 8
 alignment = 2
 
-[node name="Title" type="Label" parent="Margin/VBox/TopBar" unique_name_in_owner=true]
+[node name="TitlePlate" type="PanelContainer" parent="Margin/VBox/TopBar"]
 layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"WarmTitlePlate"
+
+[node name="Title" type="Label" parent="Margin/VBox/TopBar/TitlePlate"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MenuTitle"
 text = "CLÁSICOS MENTE ACTIVA 2D"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
-size_flags_horizontal = 3
 
-[node name="%BtnQuit" parent="Margin/VBox/TopBar" instance=ExtResource("3_bigbtn")]
+[node name="BtnQuit" parent="Margin/VBox/TopBar" instance=ExtResource("2_button")]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
-size_flags_vertical = 1
-text = ""
-icon = ExtResource("5_exit")
-expand_icon = false
+size_flags_vertical = 4
 custom_minimum_size = Vector2(56, 56)
 tooltip_text = "Salir"
+icon = ExtResource("4_exit")
+expand_icon = false
+icon_alignment = 1
+text = ""
 
-[node name="Subtitle" type="Label" parent="Margin/VBox" unique_name_in_owner=true]
-layout_mode = 2
-text = "Minijuegos de agilidad mental"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-
-[node name="Carousel" type="ScrollContainer" parent="Margin/VBox" unique_name_in_owner=true]
+[node name="SubtitlePanel" type="PanelContainer" parent="Margin/VBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 1
-custom_minimum_size = Vector2(0, 260)
+theme_type_variation = &"WarmBadge"
+
+[node name="Subtitle" type="Label" parent="Margin/VBox/SubtitlePanel"]
+layout_mode = 2
+theme_type_variation = &"ScreenSubtitle"
+text = "Minijuegos de agilidad mental"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Carousel" type="ScrollContainer" parent="Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+custom_minimum_size = Vector2(0, 240)
 scroll_horizontal_enabled = true
 scroll_vertical_enabled = false
-follow_focus = false
+follow_focus = true
 
 [node name="Row" type="HBoxContainer" parent="Margin/VBox/Carousel"]
+unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 1
+size_flags_vertical = 1
 theme_override_constants/separation = 14
-alignment = 2
-size_flags_horizontal = 1
-size_flags_vertical = 1
+alignment = 1
 
-[node name="%SpacerLeft" parent="Margin/VBox/Carousel/Row" type="Control"]
+[node name="SpacerLeft" type="Control" parent="Margin/VBox/Carousel/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(50, 0)
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
 size_flags_horizontal = 0
-size_flags_vertical = 1
 
-[node name="%GameCardWordSearch" parent="Margin/VBox/Carousel/Row" instance=ExtResource("4_gamecard")]
+[node name="GameCardWordSearch" parent="Margin/VBox/Carousel/Row" instance=ExtResource("3_card")]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 240)
 layout_mode = 2
-size_flags_horizontal = 1
-size_flags_vertical = 0
-custom_minimum_size = Vector2(200, 260)
+size_flags_horizontal = 4
+size_flags_vertical = 4
 
-[node name="%GameCardTangram" parent="Margin/VBox/Carousel/Row" instance=ExtResource("4_gamecard")]
+[node name="GameCardTangram" parent="Margin/VBox/Carousel/Row" instance=ExtResource("3_card")]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 240)
 layout_mode = 2
-size_flags_horizontal = 1
-size_flags_vertical = 0
-custom_minimum_size = Vector2(200, 260)
+size_flags_horizontal = 4
+size_flags_vertical = 4
 
-[node name="%GameCardBlocks" parent="Margin/VBox/Carousel/Row" instance=ExtResource("4_gamecard")]
+[node name="GameCardBlocks" parent="Margin/VBox/Carousel/Row" instance=ExtResource("3_card")]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 240)
 layout_mode = 2
-size_flags_horizontal = 1
-size_flags_vertical = 0
-custom_minimum_size = Vector2(200, 260)
+size_flags_horizontal = 4
+size_flags_vertical = 4
 
-[node name="%SpacerRight" parent="Margin/VBox/Carousel/Row" type="Control"]
+[node name="SpacerRight" type="Control" parent="Margin/VBox/Carousel/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(50, 0)
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
 size_flags_horizontal = 0
-size_flags_vertical = 1
 
 [node name="SecondaryRow" type="HBoxContainer" parent="Margin/VBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 0
-theme_override_constants/separation = 16
-alignment = 2
+theme_override_constants/separation = 12
+alignment = 1
 
-[node name="%BtnStats" parent="Margin/VBox/SecondaryRow" instance=ExtResource("3_bigbtn")]
+[node name="BtnStats" parent="Margin/VBox/SecondaryRow" instance=ExtResource("2_button")]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-size_flags_horizontal = 1
-size_flags_vertical = 0
-custom_minimum_size = Vector2(0, 48)
+size_flags_horizontal = 3
 text = "Estadísticas"
+tooltip_text = "Ver estadísticas"
 
-[node name="%BtnSettings" parent="Margin/VBox/SecondaryRow" instance=ExtResource("3_bigbtn")]
+[node name="BtnSettings" parent="Margin/VBox/SecondaryRow" instance=ExtResource("2_button")]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-size_flags_horizontal = 1
-size_flags_vertical = 0
-custom_minimum_size = Vector2(0, 48)
+size_flags_horizontal = 3
 text = "Ajustes"
+tooltip_text = "Abrir ajustes"

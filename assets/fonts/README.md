@@ -25,7 +25,8 @@ Fonts included for Sopa de Letras according to `docs/word_search/spec.md` §1:
 - The global theme (`core/AccessibleTheme.tres`) references
   `AtkinsonHyperlegible-Regular.ttf` as `default_font`.
 - Board cells load `PixelOperator.ttf` through the gameplay GDScript module.
-- HUD/buttons in Sopa de Letras use `VCR_OSD_Mono.ttf` in `WordSearchMain.tscn`.
+- HUD/buttons use `VCR_OSD_Mono.ttf` through Theme type variations built in
+  `core/theme/style_factory.gd` (applied by `TopHud.tscn` / `PixelButton.tscn`).
 
 ## Changing Fonts
 

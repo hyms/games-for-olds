@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3 uid="uid://pixelbutton0001"]
+
+[ext_resource type="Script" path="res://core/ui/pixel_button.gd" id="1_script"]
+
+[node name="PixelButton" type="Button"]
+custom_minimum_size = Vector2(56, 56)
+offset_right = 200.0
+offset_bottom = 56.0
+theme_type_variation = &"PixelButton"
+text = "Botón"
+script = ExtResource("1_script")

@@ -17,6 +17,7 @@ const FONT_XLARGE: int = 28
 var current_theme: String = "default"
 var current_text_size: String = SIZE_NORMAL
 var current_theme_data: Dictionary = {}
+var _runtime_theme: Theme = null
 
 var current_font_size: int:
 	get:
@@ -54,6 +55,7 @@ func apply_runtime_theme(theme_id: String, scope: String = "") -> void:
 		return
 	var runtime_theme: Theme = build_theme(theme_id, scope)
 	if runtime_theme != null:
+		_runtime_theme = runtime_theme
 		get_tree().root.theme = runtime_theme
 
 
@@ -118,3 +120,9 @@ func set_text_size(size_id: String) -> void:
 			saved_settings["TextSize"] = size_id
 			save.call("save_settings")
 	text_size_changed.emit(current_text_size)
+
+
+func _exit_tree() -> void:
+	if is_inside_tree() and get_tree().root.theme == _runtime_theme:
+		get_tree().root.theme = null
+	_runtime_theme = null

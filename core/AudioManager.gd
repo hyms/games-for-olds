@@ -5,6 +5,7 @@ const DEFAULT_BGM_VOLUME: float = 0.5
 const DEFAULT_SFX_VOLUME: float = 0.7
 
 var is_muted: bool = false
+var music_enabled: bool = true
 var bgm_volume: float = DEFAULT_BGM_VOLUME
 var sfx_volume: float = DEFAULT_SFX_VOLUME
 
@@ -17,7 +18,16 @@ func _ready() -> void:
 		_bgm_player = AudioStreamPlayer.new()
 		_bgm_player.name = "BGMPlayer"
 		add_child(_bgm_player)
+	var save: Node = get_node_or_null("/root/SaveManager") as Node
+	if save != null:
+		var settings_value: Variant = save.get("settings")
+		if settings_value is Dictionary:
+			var saved_settings: Dictionary = settings_value as Dictionary
+			is_muted = not bool(saved_settings.get("AudioEnabled", true))
+			music_enabled = bool(saved_settings.get("MusicEnabled", true))
 	apply_volume()
+	if not music_enabled and _bgm_player != null:
+		_bgm_player.stop()
 
 
 func set_bgm_volume(volume: float) -> void:
@@ -34,8 +44,16 @@ func set_muted(muted: bool) -> void:
 	apply_volume()
 
 
+func set_music_enabled(enabled: bool) -> void:
+	music_enabled = enabled
+	if not enabled and _bgm_player != null:
+		_bgm_player.stop()
+	elif enabled and not is_muted and _bgm_player != null and _bgm_player.stream != null and not _bgm_player.playing:
+		_bgm_player.play()
+
+
 func play_bgm(stream: AudioStream, loop: bool = true) -> void:
-	if is_muted or stream == null or _bgm_player == null:
+	if is_muted or not music_enabled or stream == null or _bgm_player == null:
 		return
 	_bgm_player.stream = stream
 	_bgm_player.set("loop", loop)

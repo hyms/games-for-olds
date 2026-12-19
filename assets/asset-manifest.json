@@ -27,7 +27,7 @@
     {
       "id": "nav-button",
       "role": "botón cuadrado de navegación (familias púrpura/amarillo/turquesa/cian)",
-      "path": "ui/components/BigButton.gd + core/AccessibleTheme.tres + core/ui/PixelStyles.gd (button/button_pressed/button_focus/button_disabled)",
+      "path": "scenes/ui/components/PixelButton.tscn + core/theme/style_factory.gd (button/button_pressed/button_focus/button_disabled)",
       "status": "implemented",
       "technical": { "dimensions": "56x56 logical minimum", "alpha": false, "filtering": "nearest" },
       "visual_locks": ["min-size-56", "dark-border", "focus-outline-3px", "pressed-by-shape"],

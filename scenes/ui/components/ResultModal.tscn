@@ -1,0 +1,93 @@
+[gd_scene load_steps=2 format=3 uid="uid://resultmodal0001"]
+
+[ext_resource type="Script" path="res://core/ui/result_modal.gd" id="1_script"]
+
+[node name="ResultModal" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+z_index = 100
+mouse_filter = 0
+script = ExtResource("1_script")
+
+[node name="Backdrop" type="Panel" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"ResultBackdrop"
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Card" type="PanelContainer" parent="Center"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_type_variation = &"ResultModal"
+
+[node name="VBox" type="VBoxContainer" parent="Center/Card"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Center/Card/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "PAUSA"
+horizontal_alignment = 1
+autowrap_mode = 3
+theme_type_variation = &"ModalTitle"
+
+[node name="Message" type="Label" parent="Center/Card/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "La partida está en pausa."
+horizontal_alignment = 1
+autowrap_mode = 3
+theme_type_variation = &"ModalMessage"
+
+[node name="MetricsBox" type="VBoxContainer" parent="Center/Card/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ScoreLabel" type="Label" parent="Center/Card/VBox/MetricsBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Puntaje: 0"
+horizontal_alignment = 1
+theme_type_variation = &"ModalMetric"
+
+[node name="TimeLabel" type="Label" parent="Center/Card/VBox/MetricsBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Tiempo: 00:00"
+horizontal_alignment = 1
+theme_type_variation = &"ModalMetric"
+
+[node name="ExtraLabel" type="Label" parent="Center/Card/VBox/MetricsBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+horizontal_alignment = 1
+autowrap_mode = 3
+theme_type_variation = &"ModalMessage"
+
+[node name="ActionsBox" type="VBoxContainer" parent="Center/Card/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10

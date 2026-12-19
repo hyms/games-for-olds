@@ -1,9 +1,7 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=4 format=3 uid="uid://difficultyselector01"]
 
-[ext_resource type="PackedScene" uid="uid://d2v8xgk5q1m0h" path="res://ui/components/BigButton.tscn" id="3_bigbtn"]
-[ext_resource type="Texture2D" path="res://assets/icons/back.png" id="4_back"]
-[ext_resource type="FontFile" path="res://assets/fonts/PressStart2P.ttf" id="10_press"]
-[ext_resource type="FontFile" path="res://assets/fonts/VCR_OSD_Mono.ttf" id="11_vcr"]
+[ext_resource type="Script" path="res://ui/difficulty_selector/DifficultySelector.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/TopHud.tscn" id="2_hud"]
 
 [node name="DifficultySelector" type="Control"]
 layout_mode = 3
@@ -12,15 +10,17 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_script")
 
-[node name="Background" type="ColorRect" parent="."]
-layout_mode = 2
+[node name="Background" type="Panel" parent="."]
+layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-z_index = -1
+mouse_filter = 2
+theme_type_variation = &"WoodBackdrop"
 
 [node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -29,62 +29,30 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 24
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
 
 [node name="VBox" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 12
 
-[node name="Header" type="HBoxContainer" parent="Margin/VBox"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 1
-theme_override_constants/separation = 8
-
-[node name="BtnBack" parent="Margin/VBox/Header" instance=ExtResource("3_bigbtn")]
+[node name="TopHud" parent="Margin/VBox" instance=ExtResource("2_hud")]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 0
-size_flags_vertical = 1
-custom_minimum_size = Vector2(0, 48)
-text = "Atrás"
-icon = ExtResource("4_back")
-expand_icon = false
-tooltip_text = "Volver al menú principal"
-
-[node name="Title" type="Label" parent="Margin/VBox"]
-layout_mode = 2
-text = "SOPA DE LETRAS"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-theme_override_fonts/font = ExtResource("10_press")
-theme_override_font_sizes/font_size = 22
-
-[node name="Subtitle" type="Label" parent="Margin/VBox"]
-layout_mode = 2
-text = "Elige la dificultad"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-theme_override_fonts/font = ExtResource("10_press")
-theme_override_font_sizes/font_size = 12
 
 [node name="Levels" type="VBoxContainer" parent="Margin/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 alignment = 1
 
-[node name="Hint" type="Label" parent="Margin/VBox"]
+[node name="StatusLabel" type="Label" parent="Margin/VBox"]
+unique_name_in_owner = true
 layout_mode = 2
-text = "El grupo de palabras se sortea al empezar."
+theme_type_variation = &"ScreenHint"
+text = "Elige una dificultad para empezar."
 horizontal_alignment = 1
-vertical_alignment = 1
 autowrap_mode = 3
-theme_override_fonts/font = ExtResource("11_vcr")
-theme_override_font_sizes/font_size = 14
