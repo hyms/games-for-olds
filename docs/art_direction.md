@@ -1,142 +1,195 @@
-# Dirección de Arte Global — Clásicos Mente Activa 2D
+# Global Art Direction — Clásicos Mente Activa 2D
 
-> **Documento SDD maestro (global)** de UI/UX, componentes base, tipografía, paleta y herencia visual.  
-> **Versión:** 1.0 · **Estado:** Vigente · **Última actualización:** 2026-11-10  
-> **Alcance:** normas universales de la aplicación (estándares UI globales, componentes base universales, **matriz inmutable de paleta global** y **Master Index** de direcciones de arte por minijuego). Las métricas, layouts y comportamientos específicos de cada minijuego se definen en su documento de dirección de arte y **heredan** de este maestro.
-
----
-
-## 1. Propósito, alcance y autoridad
-
-- Este documento es la **fuente de verdad global** para: reglas de presentación retro/pixel, accesibilidad visual base, componentes universales, **tokens tipográficos**, **matriz inmutable de paleta global** y política de **herencia visual**.
-- **No** define métricas de grilla, layouts de escena, reglas de puntuación ni comportamientos exclusivos de un minijuego (p. ej. tablero, zoom, footer o partículas concretas). Esos detalles viven en los documentos indexados en la [§8 Master Index](#8-master-index--direcciones-de-arte-por-minijuego).
-- En caso de conflicto, la precedencia es: **Matriz de paleta global (§4) y reglas de herencia (§7)** > este documento global > dirección de arte del minijuego > implementación puntual. Las desviaciones temporales deben documentarse explícitamente en el minijuego y resolverse sin redefinir tokens globales.
-
----
-
-## 2. Reglas globales de pantalla y presentación (pixel art)
-
-- **Renderizado nítido:** sprites y UI con `Texture Filter = Nearest`, sin suavizado de bordes (*anti-aliasing*) ni mipmaps donde aplique. Para `StyleBoxFlat`/bordes, usar `AntiAliasing = false` salvo justificación documentada.
-- **Estilo retro consistente:** preferir geometría y sombreado “duros” (bordes/sombras en píxeles enteros, sin transparencias que generen efecto fantasma en estados activos/encontrados). Los estados críticos deben distinguirse por **forma/borde/icono además de color**.
-- **Fondo base de aplicación:** claro y adaptable por tema (token `BackgroundColor`, por defecto `#FFFFFF`).
-- **Safe Area / notch:** los layouts deben respetar el área segura del dispositivo. Patrón base recomendado: contenedor con márgenes seguros (p. ej. `MarginContainer` con top/bottom/left/right acordes al dispositivo; referencia histórica 48/16/16/16) y/o gestor de safe area (`core/SafeAreaManager.cs`) aplicando `max(mínimo configurado, inset del display)`.
-- **Accesibilidad base:** objetivos táctiles mínimos **≥ 56×56 px lógicos** para controles principales; contraste suficiente (WCAG: texto ≥ 4.5:1, indicadores/bordes ≥ 3:1 cuando aplique); no depender solo del color para comunicar estado.
-
-> **Nota de evolución:** si un minijuego requiere radios de esquina o relieve específicos para alinearse a una referencia visual, debe declararlo como **override métrico/estilístico de alcance local** en su propia dirección de arte, manteniendo intactos los valores de la paleta global y la legibilidad/accesibilidad.
-
----
-
-## 3. Sistema de temas y aplicación de tokens
-
-- **`ThemeData` (`core/ThemeData.cs`)** define tokens de color consumibles por UI, celdas, banners y paneles. **`ThemeManager` (`core/ThemeManager.cs`)** es el punto central (autoload/singleton) que expone el tema activo y notifica cambios (`OnThemeChanged` / señales) para que los componentes actualicen estilos en tiempo real.
-- **`PixelStyles` (`core/ui/PixelStyles.cs`)** centraliza fábrica/utilidades de `StyleBoxFlat` y helpers de contraste para la línea visual pixel/retro del proyecto.
-- Los temas alternativos pueden **mapear** los tokens globales a variantes (p. ej. alto contraste/oscuro), pero **no deben contradecir el significado semántico** de los tokens (idle, found, hint, texto, etc.) ni redefinir la matriz canónica base fuera de un contrato de tema documentado.
-
----
-
-## 4. Matriz inmutable de paleta global (autoridad canónica)
-
-**Inmutable:** los nombres, roles y valores hex de esta matriz son la referencia global. Los minijuegos **referencian** estos tokens; no los redefinen.
-
-| Token | Hex | Rol / uso | Fuente canónica |
-|---|---|---|---|
-| `BackgroundColor` / `Fondo` | `#FFFFFF` | Fondo principal de app/escenas (base clara) | `ThemeData`, `PixelStyles` |
-| `HeaderBannerColor` / `PlacaHeader` | `#A0BFC7` | Banner/cabecera, acentos de placa | `ThemeData`, `PixelStyles` |
-| `SubheaderBannerColor` | `#477987` | Sub-banners, texto secundario/footer en tema | `ThemeData` |
-| `CellIdleBackgroundColor` | `#EBF2F5` | Fondo de celda/grilla en reposo | `ThemeData` |
-| `CellIdleBorderColor` / `Arena` | `#A0BFC7` / `#B0C2CC` | Borde fino de celda/reposo y superficies suaves (*nota: variantes cercanas; usar el token del contexto UI/tema*) | `ThemeData`, `PixelStyles` |
-| `CellIdleTextColor` / `TextDark` | `#101010` | Texto oscuro base sobre claros / celda idle | `ThemeData`, `PixelStyles` |
-| `CellFoundBackgroundColor` / `Turquesa` | `#099C92` | Estado encontrado/selección-acierto (acento principal) | `ThemeData`, `PixelStyles` |
-| `CellFoundTextColor` / `TextLight` | `#FFFFFF` | Texto sobre acento/encontrado (alto contraste) | `ThemeData`, `PixelStyles` |
-| `FooterTextColor` | `#477987` | Texto del panel/lista inferior | `ThemeData` |
-| `FooterStrikethroughColor` | `#099C92` | Tachado/marca de palabra encontrada en footer | `ThemeData` |
-| `Tinta` | `#4E6077` | Texto/bordes principales sobre superficies claras | `PixelStyles` |
-| `Borde` | `#4E6077` | Borde visible de placas/celdas/botones | `PixelStyles` |
-| `Sombra` | `#8A9AAA` | Sombra dura decorativa (relieve) | `PixelStyles` |
-| `Celda` | `#FFFCFB` | Relleno claro de celdas/paneles claros | `PixelStyles` |
-| `Placa` | `#EFEFEE` | Interior de placas/modales | `PixelStyles` |
-| `CeldaSeleccion` | `#6095FB` | Selección/trazo en curso (según componente) | `PixelStyles` |
-| `Trazo` | `#2B56B8` | Línea/indicador de trazo | `PixelStyles` |
-| `EncontradaBorde` | `#06706A` | Borde de estado encontrado (contraste reforzado) | `PixelStyles` |
-| `PistaAcento` | `#F9881E` | Resaltado de pista/ayuda | `PixelStyles` |
-| `PistaBorde` | `#8A4600` | Borde de pista/ayuda | `PixelStyles` |
-| `Amarillo` | `#FDC109` | Acento secundario | `PixelStyles` |
-| `Cian` | `#08D0DF` | Acento secundario | `PixelStyles` |
-| `CelebrationRed` | `#B45252` | Color cálido de confeti/celebración (coral). Usado en el estallido de partículas de victoria de Word Search (§8). **Agregado v0.5.0** como extensión aditiva; no altera ningún token existente. | `ThemeData`, `PixelStyles`, `PixelConfettiEmitter` |
-| `CreamYellow` | `#EDE19E` | Banda de dificultad cálida (Word Search). Texto obligatorio `TextDark` `#101010` (14.4:1). **Agregado v0.5.1** como extensión aditiva; no altera ningún token existente. | `PixelStyles` |
-
-> **Deriva conocida:** existen diferencias históricas entre valores de tema y utilidades de estilo (p. ej. bordes de celda idle). Al implementar o refinar, consolidar contra la fuente canónica indicado y actualizar esta matriz si se aprueba un cambio global; los minijuegos deben seguir los **tokens**, no valores ad hoc.
+> **Global visual SDD (master).** Version 1.2 · active · updated 2026-12-18.
+> Applies to every screen and minigame. Word Search-specific layout/metrics live
+> in [`word_search/art_direction.md`](word_search/art_direction.md), which
+> inherits this document's palette, typography and accessibility rules.
 >
-> **Alcance de la matriz (aditivos locales):** Word Search define un sub-conjunto `WS-*` (madera/tierra/crema/coral) documentado en [`word_search/art_direction.md` §2.2](word_search/art_direction.md). Es una **extensión aditiva de alcance local**: no redefine, renombra ni sustituye ningún token de esta matriz canónica; vincula `CellFound*`/`FooterStrikethrough*` a `WS-*` dentro de su alcance. Otros minigames permanecen bajo la matriz global sin cambios.
-
-> **Additive extensions (v0.5.0, MINOR):** `CelebrationRed` (#B45252) se incorporó como token de celebración para completar la paleta de partículas de Word Search. Es una **extensión aditiva**: no redefine, renombra ni sustituye ningún token de la matriz canónica. Los minijuegos que la usan deben documentarlo en su dirección de arte local (ver [`word_search/art_direction.md`](word_search/art_direction.md) §8).
->
-> **Additive extensions (v0.5.1, MINOR):** `CreamYellow` (#EDE19E) se incorporó como acento cálido para la banda de dificultad de Word Search (referencia `wathersoup.jpeg`). También es **extensión aditiva**: no redefine, renombra ni sustituye ningún token canónico. Regla de uso: sobre `CreamYellow` el texto y los iconos deben usar `TextDark` (#101010) — 14.4:1 — y el borde `Borde` (#477987) alcanza 3.6:1, cumpliendo el mínimo de bordes de §2.3.
+> **Implementation source of truth:** `autoloads/Palette.gd` is the only project
+> file with color literals; `core/theme/style_factory.gd` is the only file that
+> builds `StyleBoxFlat`/runtime `Theme`; `core/ThemeManager.gd` applies the
+> theme to the scene tree.
 
 ---
 
-## 5. Componentes base universales
+## 1. Scope and Authority
 
-Componentes reutilizables (rutas orientativas en `res://scenes/ui/components/` y equivalentes en código):
+- This document is the global source of truth for presentation rules,
+  accessibility, shared components, typography roles, the global palette matrix
+  and visual inheritance policy.
+- Board metrics, game layouts, zoom, footer and gameplay feedback belong to the
+  minigame's own art direction.
+- Precedence: **palette matrix (§4) + inheritance rules (§7)** > this document >
+  minigame art direction > local implementation. Temporary deviations must be
+  documented in the minigame.
 
-| Componente | Propósito | Guía visual global |
+---
+
+## 2. Global Screen and Pixel-Art Rules
+
+- **Sharp rendering:** `Texture Filter = Nearest`; no anti-aliasing; no mipmaps
+  where inapplicable. `StyleBoxFlat.anti_aliasing = false`, `corner_radius = 0`
+  except documented local exceptions.
+- **Hard retro geometry:** integer borders (2 px standard, 3 px focus/hint),
+  hard offset shadows, solid fills in active/found states (no translucent
+  "ghost" modulations).
+- **States never color-only:** shape, border width, icon or underline changes
+  accompany color.
+- **Background:** themeable light base (`fondo` token = `#FFFFFF` global).
+- **Safe area:** root `MarginContainer` with device-safe margins; base layout
+  guidance top ≥ 32 px, sides/bottom ≥ 8 px (scene-specific minimums in game
+  docs).
+- **Accessibility:** touch targets ≥ **56×56 px logical**; text contrast ≥ 4.5:1,
+  UI borders ≥ 3:1; text sizes Normal 20 px / Large 24 px / Extra large 28 px
+  without reducing touch targets.
+
+---
+
+## 3. Theme and Token Application
+
+- `autoloads/Palette.gd` (autoload `Palette`) stores every color literal in
+  `TOKENS` (global) and `SCOPES` (`word_search` `WS-*` tokens), plus aliases and
+  semantic helpers (`color_of`, `text_color`, `border_color`, `opaque`,
+  `with_alpha`, `found_color`). No hex/`Color(...)` literal is allowed in any
+  other script, scene or `.tres`.
+- `core/theme/style_factory.gd` builds every `StyleBoxFlat` and the single
+  runtime `Theme` (`build_theme(theme_id, scope)`), including variations for
+  `TopHud`, `PixelButton` (`PixelButtonPrimary`, `PixelButtonDanger`,
+  `GameCard`), `ResultModal`, `ResultBackdrop`, `WarmCard`,
+  `WarmTitlePlate`, `WarmBadge`, `MetalPlate`, `WoodBackdrop`,
+  `TransitionCurtain`, `BootProgress`, and label roles.
+- `core/ThemeManager.gd` applies the runtime theme to `get_tree().root.theme`,
+  tracks `current_theme` / `current_text_size`, persists settings through
+  `SaveManager` and emits `theme_changed` / `text_size_changed`.
+- Scenes and scripts use **theme type variations**; no ad-hoc scene color
+  properties. The only script style overrides are documented local panel
+  styles built through `style_factory.gd` (`WordSearchMain` board/footer).
+- `Panel`/`PanelContainer`/`Label`/`Button` colors come from `Palette` tokens;
+  `ThemeManager.get_theme_data()` exposes resolved token values for runtime
+  consumers.
+
+---
+
+## 4. Immutable Global Palette Matrix
+
+**Canonical:** names, roles and values below are the global reference.
+Word Search's additive `WS-*` scope is documented in
+[`word_search/art_direction.md` §2.2](word_search/art_direction.md) and mapped
+through `Palette` aliases.
+
+| Token (`Palette` key) | Hex | Role |
 |---|---|---|
-| **Botón (pixel/BigButton)** | Acción táctil principal/secundaria | ≥ 56×56 px, estados normal/hover/pressed/disabled/focus claros, relieve/press “pixel” consistente; foco visible por forma/borde |
-| **Banner/Placa (`PixelBanner`, placas)** | Títulos, cabeceras, tarjetas | Superficies con borde/relieve legible usando tokens de placa/borde/sombra |
-| **Celda (`PixelCell`)** | Unidad de grilla interactiva | Estados idle/selected/found/hint derivados de tokens; legibilidad y contraste prioritarios |
-| **HUD/Header (`PixelHeaderHUD`)** | Navegación, estado, progreso, tiempo | Jerarquía clara, controles accesibles, sin saturar el área segura |
-| **Footer/Panel (`PixelFooterPanel`)** | Listas/objetivos/palabras | Contenido legible, separadores claros, respeto de safe area inferior |
-| **Modales (backdrop + card)** | Pausa, confirmación, victoria | Bloqueo de fondo sólido, tarjeta legible, acciones con targets accesibles, foco contenido |
+| `fondo` / `BackgroundColor` | `#FFFFFF` | Base app/light background; `TextLight` alias |
+| `placa_header` / `HeaderBannerColor` | `#A0BFC7` | Header banner / plate accent |
+| `tinta` / `Borde` / `SubheaderBannerColor` | `#4E6077` | Primary text/border on light surfaces |
+| `arena` / `Arena` | `#B0C2CC` | Soft secondary surfaces |
+| `celda_idle` / `CellIdleBackgroundColor` | `#EBF2F5` | Idle cell/grid background (global scope) |
+| `celda` | `#FFFCFB` | Light cell/panel fill |
+| `placa` | `#EFEFEE` | Plate/modal interior |
+| `text_dark` / `TextDark` | `#101010` | Base dark text / dark surfaces |
+| `turquesa` / `Turquesa` | `#099C92` | Found/selection accent (global scope) |
+| `cian` / `Cian` | `#08D0DF` | Secondary accent |
+| `amarillo` / `Amarillo` | `#FDC109` | Secondary/warm accent |
+| `celda_seleccion` | `#6095FB` | Active selection (global scope) |
+| `trazo` | `#2B56B8` | Trace line/indicator |
+| `encontrada_borde` | `#06706A` | Found-state border |
+| `pista_acento` | `#F9881E` | Hint highlight |
+| `pista_borde` | `#8A4600` | Hint border |
+| `sombra` | `#8A9AAA` | Hard decorative shadow |
+| `celebration_red` / `CelebrationRed` | `#B45252` | Celebration/confetti warm accent (additive) |
+| `cream_yellow` / `CreamYellow` / `WS-Crema` | `#EDE19E` | Warm difficulty band (additive, Word Search) |
 
-Los minijuegos pueden **componer** estos patrones y ajustar métricas locales, pero deben respetar la semántica de estados y la paleta/tipografía heredadas.
+**Word Search additive scope (`scope = word_search`):**
 
----
-
-## 6. Reglas tipográficas globales (tokens de rol)
-
-| Rol / token | Fuente principal | Uso |
+| Token | Hex | Role |
 |---|---|---|
-| **Display / Título** | `PressStart2P.ttf` | Títulos, banners principales, modales destacados |
-| **HUD / Mono / UI técnica** | `VCR_OSD_Mono.ttf` | Tiempo, contadores, botones de interfaz, mensajes estilo retro |
-| **Contenido de grilla / listado de juego** | `PixelOperator.ttf` (u operador mono equivalente aprobado) | Letras de celdas, matrices, listas/palabras en juego |
-| **UI accesible / lectura prolongada** | `AtkinsonHyperlegible-Regular.ttf` / Bold | Menús, ajustes, textos de ayuda o donde la legibilidad prime |
+| `ws_fondo` | `#A17A5B` | Wood scene background / cell border alias |
+| `ws_madera_borde` | `#3A2A1E` | Card/board/footer/button border |
+| `ws_madera_sombra` | `#2E1D12` | Hard title/shadow |
+| `ws_crema_borde` | `#C4B476` | Difficulty plate border |
+| `ws_crema_suave` | `#F1EFE2` | Time box/footer card |
+| `ws_celda` | `#F1EDE1` | Idle cell fill |
+| `ws_acento` | `#FD6D52` | Selection/found coral accent |
+| `ws_encontrado_borde` | `#8E3B33` | Found/selection border |
+| `ws_celda_aviso` | `#B07259` | Hover/accent variant |
+| `ws_cian_titulo` | `#65B9C4` | Word Search title on wood |
+| `ws_tachado` | `#9B4E48` | Strikethrough/found footer text |
 
-**Reglas:** usar `Nearest` para fuentes pixel; mantener jerarquía y tamaños legibles por dispositivo; cualquier tratamiento de peso (bold/faux-bold) debe preservar nitidez y documentarse en el minijuego si es específico.
+Token aliases are not new colors (`borde -> tinta`, `text_light -> fondo`,
+`ws_crema -> cream_yellow`, `ws_celda_borde -> ws_fondo`, etc.). Any new color
+requires approval in this document and an entry in `Palette.gd`.
 
 ---
 
-## 7. Regla de herencia visual (obligatoria)
+## 5. Shared Base Components
 
-1. **Heredan de este global (inmutable por minijuego):** **colores base y valores de la matriz de paleta global (§4)**, semántica de estados de color, **estilos/relieve base de botones y componentes**, y **tokens tipográficos y sus roles (§6)** (fuentes heredadas). Ningún minijuego redefine estos tokens globales.
-2. **Puede definir cada minijuego:** layout, métricas, espaciados, tamaños de grilla/celdas, comportamiento de controles (p. ej. zoom), contenido de HUD/footer, animaciones/partículas y copy visual, siempre dentro de las reglas globales de accesibilidad y presentación.
-3. **Overrides permitidos (acotados):** ajustes métricos o de composición necesarios para fidelidad a la referencia del minijuego (p. ej. radio/relieve local, alturas de panel), **sin** sustituir ni redefinir tokens globales. Toda excepción debe indicarse en el documento del minijuego con justificación y verificación visual.
-4. **Extensiones de tokens de alcance local (aditivas):** un minijuego puede definir tokens adicionales con prefijo local (p. ej. `WS-*` en Word Search) que **extienden** la matriz global sin redefinir, renombrar ni sustituir ningún token canónico. Sigue el precedente de `CreamYellow` (v0.5.1) y `CelebrationRed` (v0.5.0). Debe documentarse en la dirección de arte del minijuego y apuntar a esta matriz como fuente de los tokens heredados.
+Reusable scenes live in `res://scenes/ui/components/`; scripts live in
+`res://core/ui/`.
 
----
-
-## 8. Master Index — Direcciones de arte por minijuego
-
-| Minijuego | Documento | Alcance |
+| Component | Purpose | Visual guide |
 |---|---|---|
-| **Sopa de Letras (Word Search)** | [`word_search/art_direction.md`](word_search/art_direction.md) | Layout y HUD del juego, reglas/métricas de grilla, zoom, footer/WordsPanel, confeti/celebración; hereda paleta, tipografía y relieve globales; define sub-paleta local `WS-*` (madera/tierra/crema/coral) de alcance aditivo. |
-| *(Futuros minijuegos)* | `docs/<minijuego>/art_direction.md` | Añadir una fila por minijuego siguiendo la misma convención de herencia. |
+| `PixelButton.tscn` (`PixelButton`) | Single action button with roles (`primary`, `secondary`, `danger`, `card`) | ≥ 56×56 px, normal/hover/pressed/focus/disabled states, focus ring 3 px, pressed shift 2 px |
+| `TopHud.tscn` (`TopHud`) | Minigame header: Back, title, Pause, subtitle, timer/counter badge | Compose title/badge tokens; emits `back_pressed`, `pause_pressed`; supports hiding counters/pause |
+| `ResultModal.tscn` (`ResultModal`) | Pause, victory and defeat modal | Backdrop + card, `setup(mode, data)`, emits `action_selected(id)`, processes while paused for pause variant |
+| Panels/plates (`WarmCard`, `WarmTitlePlate`, `WarmBadge`, `MetalPlate`, `WoodBackdrop`) | Cards, title plates, badges, backdrops | Built in `style_factory.gd`; no scene color literals |
+| `TransitionCurtain` | Scene transition overlay owned by `SceneManager` | Wood backdrop, blocks input while visible |
+
+Minigames compose these pieces and may adjust local metrics without redefining
+token semantics or duplicating scene-level color literals.
 
 ---
 
-## 9. Micro-animaciones y feedback global (“game juice”)
+## 6. Global Typography Roles
 
-Patrones reutilizables (la implementación concreta puede variar por minijuego):
-- **Selección/press:** respuesta inmediata (escala/tween sutil o desplazamiento de 1–2 px) que refuerce el estado sin perder claridad.
-- **Acierto/confirmación:** realce breve con tokens de acento/encontrado y feedback en lista/objetivo cuando aplique.
-- **Transiciones/modales:** animaciones cortas y legibles; evitar bloqueos prolongados de interacción.
+| Role | Font | Use |
+|---|---|---|
+| Display / title | `assets/fonts/PressStart2P.ttf` | Screen titles, prominent modal titles |
+| HUD / mono / technical UI | `assets/fonts/VCR_OSD_Mono.ttf` | Timer, counters, interface/modal buttons |
+| Grid / game content | `assets/fonts/PixelOperator.ttf` | Board letters, game word lists |
+| Accessible reading UI | `assets/fonts/AtkinsonHyperlegible-Regular.ttf` / `Bold.ttf` | Menus, settings, help, long text |
 
-Los efectos específicos (p. ej. confeti de victoria de Word Search) se especifican en la dirección de arte del minijuego.
+Use `Nearest` filtering; keep hierarchy readable at 360×640, 20:9 and tablet.
 
 ---
 
-## 10. Referencias de implementación
+## 7. Visual Inheritance Rules
 
-- `core/ThemeData.cs`, `core/ThemeManager.cs` — tokens y propagación de tema
-- `core/ui/PixelStyles.cs` — estilos/utilidades visuales
-- `core/SafeAreaManager.cs`, `core/AccessibleTheme.tres` — safe area y tema accesible
-- `docs/word_search/art_direction.md` — ejemplo de dirección específica heredada
+1. **Inherited (immutable):** global palette tokens, state color semantics,
+   base component styles/relief and typography roles.
+2. **Minigame-owned:** layout, spacing, board metrics, controls (zoom), HUD/
+   footer composition, local animations/copy, always within accessibility rules.
+3. **Allowed local overrides:** metric/composition adjustments for visual
+   reference fidelity; document exceptions in the minigame doc.
+4. **Local additive tokens:** a minigame may define a prefixed token scope
+   (e.g. `WS-*`) extending the global matrix without replacing global tokens.
+
+---
+
+## 8. Master Index — Minigame Art Directions
+
+| Minigame | Document | Scope |
+|---|---|---|
+| Sopa de Letras (Word Search) | [`word_search/art_direction.md`](word_search/art_direction.md) | Wood/cream/coral `WS-*` sub-palette, board/HUD/footer/zoom/modal metrics; inherits global rules |
+| Future minigames | `docs/<game>/art_direction.md` | Add one row per minigame with the same inheritance convention |
+
+---
+
+## 9. Micro-animations and Feedback
+
+- **Selection/press:** immediate response (< 0.2 s) with press shift/border cue.
+- **Found/invalid:** brief cell feedback; invalid selection flashes ~0.5 s
+  without penalty; found cells stay solid with border reinforcement.
+- **Hint:** full pending word highlighted with `pista_acento` border for 3 s.
+- **Transitions/modals:** short and legible; pause modal shown in `PAUSA`,
+  victory in `FELICIDADES`, defeat in `FIN DE LA PARTIDA`.
+
+---
+
+## 10. Implementation References
+
+- `autoloads/Palette.gd` — token matrix and semantic helpers
+- `core/theme/style_factory.gd` — all `StyleBoxFlat` and runtime `Theme`
+- `core/ThemeManager.gd` — runtime theme application and signals
+- `core/ui/{top_hud,pixel_button,result_modal}.gd` and
+  `scenes/ui/components/*.tscn` — shared components
+- `docs/word_search/art_direction.md` — Word Search inherited example

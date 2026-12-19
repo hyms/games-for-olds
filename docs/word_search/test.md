@@ -1,149 +1,218 @@
-# 🧪 Plan de Pruebas y TDD — Sopa de Letras (cobertura ≥ 60%)
+# Word Search Test Plan — Sopa de Letras
 
-> **Documento SDD de pruebas específicas para el minijuego Sopa de Letras.**
-> Roadmap y suite de verificación para alcanzar **≥ 60 % de cobertura de pruebas**
-> antes de la liberación en producción. Cubre lógica del núcleo, estado y progresión,
-> e interacción UI/entrada, con integración en el entorno de pruebas headless de CI.
-
----
-
-## 1. Objetivo y criterio de aceptación (coverage target)
-
-| Índice | Objetivo | Umbral | Cómo se mide |
-|--------|----------|--------|--------------|
-| **CA-01** | Cobertura de línea/rama en `ClasicosMenteActiva.minigames.word_search` | ≥ 60 % | `dotnet test --collect:"XPlat Code Coverage"` |
-| **CA-02** | Cobertura de línea/rama en `ClasicosMenteActiva.core` (SaveManager, DifficultyConfig) | ≥ 60 % | `dotnet test --collect:"XPlat Code Coverage"` |
-| **CA-03** | Cada requisito del `spec.md` con al menos una prueba trazable (ID `UT-WS` / `IT-WS` / `ST-WS` / `VT-WS` / `CORE-SAVE`) | 100 % | Matriz de trazabilidad §7 |
-| **CA-04** | Cero pruebas fallando en ejecución headless de CI | 0 fallos | `dotnet test` devuelve código de salida distinto de cero si falla |
-
-**Resultado esperado:** con CA-01 y CA-02 cumplidas, el minijuego se considera listo para producción respecto a calidad de pruebas (puerta de calidad de la Fase 9).
+> **Module:** Word Search minigame (`minigames/word_search/`).
+> **Status:** Steps 0–6 complete; headless pure/parity and integration smoke
+> pass. Device/manual acceptance items remain open for Step 7/Phase 9.
+> **Language rule:** `.md` docs in English; in-game copy is Spanish.
+>
+> **Related:** [Word Search spec](spec.md) · [Global test plan](../test.md) ·
+> [Word Search plan](plan.md)
 
 ---
 
-## 2. Marco de pruebas y entorno headless
+## 1. Test Strategy
 
-### 2.1 Framework
+- **Runtime:** standard **Godot 4.8** with typed GDScript tests; no external
+  test framework, no `.NET`/Mono, no `dotnet` commands.
+- **Pure rule/parity runner:** `tests/run_tests.gd` (`SceneTree` script) loads
+  `tests/unit/*Test.gd`, collects assertions via `tests/unit/TestAssert.gd`,
+  prints `STEP4_TESTS passed=<n> failed=<n>`, and exits non-zero on failure.
+- **Reference parity:** `tests/fixtures/step4_parity.json` holds frozen vectors
+  for generator grids/coordinates, word selections, shuffle sequences and
+  catalog/hint behavior.
+- **Integration smoke:** `tests/integration/GameHostLoopSmoke.gd` drives real
+  scenes through `SceneManager`, `SaveManager` and `GameHost` for 20 cycles.
+- **Parse gate:** project-wide `--check-only --quit`, plus per-file
+  `--check-only --script` when touching scripts.
+- **Manual/device checks:** touch feel, visual fidelity, accessibility, audio
+  lifecycle, performance and Android export remain manual/Step 7.
 
-El proyecto estandarizó en **GdUnit4Net** (C#, ejecutable con `dotnet test` y el adaptador VSTest), que es el equivalente de **GUT / Godot Unit Test** para código C#. No se utiliza GDScript para las pruebas del minijuego.
+### Commands
 
-Paquetes NuGet (`ClasicosMenteActiva2D.csproj`): `gdUnit4.api` 5.1.0-rc6, `gdUnit4.test.adapter` 3.2.0, `gdUnit4.analyzers` 1.1.0, `Microsoft.NET.Test.Sdk`.
+```bash
+GODOT_BIN=/home/helier/projects/Godot_v4.8-stable_linux.x86_64
+"$GODOT_BIN" --headless --path . --check-only --quit
+"$GODOT_BIN" --headless --path . -s res://tests/run_tests.gd
+"$GODOT_BIN" --headless --path . -s res://tests/integration/GameHostLoopSmoke.gd
+rg -n "\.cs|\.csproj|dotnet|C#" --glob '!docs/**' --glob '!.git/**' --glob '!.agents/**' .
+```
 
-Atributos y convenciones:
+Acceptance: parse exit `0`; runner exit `0` with `failed=0`; smoke exit `0`
+with `failed=0`; `rg` returns no matches (exit `1`).
 
-| Atributo / clase | Uso |
-|------------------|-----|
-| `[TestSuite]` | Marca la clase que contiene pruebas |
-| `[RequireGodotRuntime]` | Obligatorio cuando el prueba toca objetos de Godot (nodos, recursos, escenas) |
-| `[TestCase]` | Cada caso de prueba individual |
-| `[BeforeTest]` / `[AfterTest]` | Inicialización y limpieza por caso (rutas `user://test_*` aisladas) |
-| `ISceneRunner` | Carga escenas reales (`WordSearchMain.tscn`) para pruebas de integración |
-| `Utils.CreateRng(seed)` / `seed ≥ 0` | Barajado determinista en pruebas del generador |
+### Current Headless Baseline
 
-### 2.2 Estructura de carpetas
-
-| Carpeta | Contenido | Convención |
-|---------|-----------|------------|
-| `tests/unit/` | Pruebas puras de lógica y recursos, sin escenas visuales | `*Test.cs`, clase con `[TestSuite]`, cabecera con los IDs cubiertos |
-| `tests/integration/` | Pruebas con escenas (`SceneRunner`) | `*Test.cs`, clase con `[TestSuite]`, simulación de input emulado |
-
-Cada fichero de prueba debe documentar en su cabecera qué IDs de este documento cubre.
-
-### 2.2 Lista de Chequeo de Pruebas Unitarias
-
-| ID | Módulo A Probar | Caso de Prueba | Resultado Esperado |
-|---|---|---|---|
-| **UT-WS-01** | `WordSearchGenerator` | Dimensiones por dificultad | Fácil = $8\times 8$, Medio = $10\times 10$, Difícil = $12\times 12$, Maestro = $15\times 15$. |
-| **UT-WS-02** | `WordSearchGenerator` | Direcciones en modo Fácil | Solo genera vectores $(1,0)$ y $(0,1)$ (sin diagonales ni reversos). |
-| **UT-WS-03** | `WordSearchGenerator` | Direcciones en modo Difícil/Maestro | Permite vectores inversos $(-1,0)$, $(0,-1)$ y diagonales. |
-| **UT-WS-04** | `WordSearchGenerator` | Normalización de texto | Convierte "ESPAÑA" a "ESPANA" y "ZANAHORIA" sin tildes/caracteres especiales. |
-| **UT-WS-05** | `WordSearchGenerator` | Margen de tolerancia 20% | Si se piden 20 palabras en $15\times 15$ y solo caben 17, aprueba el tablero ($\ge 16$). |
-| **UT-WS-06** | `ShuffleBagSystem` | Distribución de categorías | En 20 partidas de Fácil, cada uno de los 10 grupos temáticos aparece al menos 2 veces. |
-| **UT-WS-07** | `WordBank` + `WordSearchTheme.validate` | Banco de palabras (spec §5 y §5.1) | Carga 10 categorías con sus ids y nombres; cada una supera `validate()` con ≥60 palabras válidas (4–15 letras A–Z, sin duplicados); ≥600 en total; ninguna palabra repetida entre categorías. |
-
-### 2.3 Cobertura automatizada actual
-
-| Archivo | Cubre |
+| Gate | Expected/current result |
 |---|---|
-| `tests/unit/DifficultyConfigTest.cs` | `UT-WS-01` y datos de la spec §4.2: los 4 `.tres`, mínimo del 80 %, categorías, par, encadenado de niveles, `validate()` y `MinimumFor`. |
-| `tests/unit/WordSearchGeneratorTest.cs` | `UT-WS-01` a `UT-WS-05`: dimensiones, direcciones por nivel, normalización, tolerancia del 80 %, fallo controlado, solape y tiempo de 15×15 (< 0,5 s). |
-| `tests/unit/WordSelectionTest.cs` | Mezcla de 1/1/2/4 categorías, palabras normalizadas y sin repetir, avance de la Shuffle Bag y respaldo sin bolsa. |
-| `tests/unit/DragSelectionTest.cs` | Lógica de arrastre: bloqueo de dirección, ajuste a la línea dominante, límites del tablero, cancelación y ruta. |
-| `tests/unit/ShuffleBagSystemTest.cs` | `UT-WS-06`: reparto de los 10 grupos en 20 extracciones. |
-| `tests/unit/WordBankTest.cs` | `UT-WS-07`: banco completo. |
-| `tests/integration/WordSearchDragTest.cs` | `IT-WS-01` a `IT-WS-03` con `SceneRunner` y ratón emulado. |
-| `tests/unit/PixelCellVisualStateTest.cs` | `VT-WS-01` a `VT-WS-04`: estados visuales de PixelCell (Normal/Found), contraste de colores `#EBF2F5`/`#099C92` vs `#FFFFFF`, y herencia `WordCell : PixelCell`. |
-| `tests/unit/PixelCellThemeTest.cs` | `VT-WS-03`: validación de contraste ≥ 4,5:1 con ThemeManager.OnThemeChanged cambios dinámicos. |
-| `tests/integration/WordSearchWordTest.cs` | `VT-WS-05` a `VT-WS-07`: tachado BBCode `~~PALABRA~~`, transición de estados y panel de palabras HUD. |
+| `--check-only --quit` | exit `0` |
+| `tests/run_tests.gd` | `STEP4_TESTS passed=2307 failed=0` |
+| `tests/integration/GameHostLoopSmoke.gd` | `STEP5_SMOKE checks=591 failed=0 cycles=20 wins=20 orphans_baseline=0 orphans_max=0 root_children=6` |
+| Zero-.NET `rg` gate | no matches outside docs history |
 
 ---
 
-## 2.4 Trazabilidad: Spec → Plan → Pruebas
+## 2. Pure Rule and Parity Matrix
 
-Este sección mapea el cumplimiento de los requisitos desde la especificación hasta los casos de prueba, asegurando cobertura completa y sin contradicciones.
+All items below run in `tests/run_tests.gd` (`[x]` = covered headlessly).
 
-| Requisito (spec) | Fase | Casos de Prueba | Estado |
-|------------------|------|-----------------|--------|
-| §3.1 Estados visuales de celda | 3 | `VT-WS-01` a `VT-WS-04` | Implementado ✅ |
-| §3.2 Patrones de señal/observer | 3 | `VT-WS-04` (herencia), `IT-WS-01` a `IT-WS-03` | Implementado ✅ |
-| §3.3 Tachado BBCode en panel | 5 | `VT-WS-05` a `VT-WS-07`, `ST-WS-01` | Implementado ✅ |
-| §4.1 Submenú de dificultad | 7 | Sin IDs propios (ver plan.md) | Pendiente de ampliar |
-| Puntaje (C7) | 8 | Casos `STAT` globales | Pendiente de implementar |
+### 2.1 Path and Geometry — `WordPathTest.gd`
 
-**Huecos de cobertura en `test.md`:** Los casos de puntaje global y el submenú de dificultad sin IDs propios serán abordados en la Fase 5 y al cerrar la Fase 9, respectivamente. `VT-WS-03` cubre el contraste dinámico con ThemeManager, y `IT-WS-01` a `IT-WS-03` cubren la selección por arrastre con signals/observer pattern.
-
----
-
-### 3. Pruebas de Integración y Módulos Visuales
-| `tests/unit/PixelCellVisualStateTest.cs` | `VT-WS-01` a `VT-WS-04`: estados visuales de PixelCell (Normal/Found), contraste de colores `#EBF2F5`/`#099C92` vs `#FFFFFF`, y herencia `WordCell : PixelCell`. |
-| `tests/unit/PixelCellThemeTest.cs` | `VT-WS-03`: validación de contraste ≥ 4,5:1 con ThemeManager.OnThemeChanged cambios dinámicos. |
-| `tests/integration/WordSearchWordTest.cs` | `VT-WS-05` a `VT-WS-07`: tachado BBCode `~~PALABRA~~`, transición de estados y panel de palabras HUD. |
-
----
-
-## 3. Pruebas de Integración y Módulos Visuales
-
-### 3.1 Interacción Táctil y Drag
-- **IT-WS-01 (Selección por Arrastre):** Simular evento de toque `InputEventScreenTouch` en celda $(0,0)$ y arrastre `InputEventScreenDrag` hasta $(0,3)$. Verificar que se emita la señal `word_selected(start_coords, end_coords)`.
-- **IT-WS-02 (Selección Inválida):** Arrastrar formando una línea no recta o que no coincida con una palabra. Confirmar que el resaltado temporal se desvanece sin penalizar ni restar intentos.
-- **IT-WS-03 (Solapamiento Visual):** Seleccionar una palabra que cruce sobre otra ya encontrada. La celda cruzada debe adoptar el estilo visual de la palabra recién completada.
-
-> **Estado:** los tres casos están automatizados en
-> `tests/integration/WordSearchDragTest.cs` sobre la escena real
-> (`WordSearchMain.tscn`, escena activa) con `ISceneRunner`: el arrastre se simula con el ratón
-> emulado sobre los centros de celda calculados por el tablero, y el caso
-> inválido espera 800 ms para comprobar que la celda vuelve a reposo con
-> transparencia restaurada. `IT-WS-01` comprueba además que la celda encontrada
-> cambia de **relleno** (turquesa `#04544d`), no solo el borde.
-
-### 3.2 Zoom y Desplazamiento
-- **IT-WS-04 (Pinch-To-Zoom):** Enviar evento multitáctil simulando 2 dedos alejándose. El contenedor `WordGridContainer` debe escalar manteniendo legibilidad de celdas.
-
-### 3.3 Estados Visuales de PixelCell y Validación de Colores
-
-Este subsección cubre las pruebas de validación visual del componente `PixelCell`/`WordCell`, asegurando el renderizado correcto en los estados Normal y Encontrado.
-
-| ID | Componente | Acción | Criterio de Aprobación |
+| ID | Case | Expected | Status |
 |---|---|---|---|
-| **VT-WS-01** | `PixelCell` | Verificar estado Normal | Fondo `#EBF2F5`, borde `#A0BFC7`, texto `#101010` (gris oscuro) |
-| **VT-WS-02** | `PixelCell` | Cambiar a estado Encontrado | Fondo `#099c92`, texto `#FFFFFF` (blanco puro), borde oculto |
-| **VT-WS-03** | `PixelCell` | Validar contraste de texto | ≥ 4,5:1 para texto sobre fondo turquesa (≥ 3:1 para bordes) |
-| **VT-WS-04** | `WordCell` | Herencia de `PixelCell` | `WordCell : PixelCell` compila y renderiza sin errores |
+| `WS-PATH-01` | Horizontal path | Includes endpoints, left→right cells | [x] |
+| `WS-PATH-02` | Vertical path | Includes endpoints, top→bottom cells | [x] |
+| `WS-PATH-03` | Diagonal paths | Both diagonal slopes supported | [x] |
+| `WS-PATH-04` | Reversed direction | Path reversible without duplication | [x] |
+| `WS-PATH-05` | Invalid alignment | Non-straight or non-unit vector rejected | [x] |
+| `WS-PATH-06` | Unit direction check | Only 8 neighbor vectors accepted | [x] |
 
-### 3.4 Tachado BBCode en Panel de Palabras
+### 2.2 Drag Selection — `DragSelectionTest.gd`
 
-| ID | Acción | Criterio de Aprobación |
+| ID | Case | Expected | Status |
+|---|---|---|---|
+| `WS-DRAG-01` | Single cell press | One-cell completion rejected | [x] |
+| `WS-DRAG-02` | Direction lock | First drag locks axis/diagonal | [x] |
+| `WS-DRAG-03` | Axis snap | Later drag maps onto locked line | [x] |
+| `WS-DRAG-04` | Out-of-bounds update | Ignored/clamped safely by coordinates | [x] |
+| `WS-DRAG-05` | Cancel/release | Cancelled selection produces no completion | [x] |
+| `WS-DRAG-06` | Reverse drag | Supports both directions along a line | [x] |
+
+### 2.3 Difficulty Catalog — `DifficultyCatalogTest.gd`
+
+| ID | Case | Expected | Status |
+|---|---|---|---|
+| `WS-CAT-01` | Load all | Four levels in order: fácil, medio, difícil, maestro | [x] |
+| `WS-CAT-02` | Load by id | Returns matching resource; unknown/empty returns `null` | [x] |
+| `WS-CAT-03` | Level number | 1-based index matching order | [x] |
+| `WS-CAT-04` | Validation | Rejects bad grid size, directions, par and 80% minimum | [x] |
+| `WS-CAT-05` | 80% floor | `eighty_percent(20)=16`, `eighty_percent(5)=4` | [x] |
+| `WS-CAT-06` | Labels | Spanish display/board/summary labels formatted | [x] |
+
+### 2.4 Shuffle Bag — `ShuffleBagSystemTest.gd`
+
+| ID | Case | Expected | Status |
+|---|---|---|---|
+| `WS-BAG-01` | Deterministic seed | Same seed yields same sequence | [x] |
+| `WS-BAG-02` | No repeat before exhaustion | Every item drawn once per cycle | [x] |
+| `WS-BAG-03` | Reseed/reset | Sequence restarts deterministically | [x] |
+| `WS-BAG-04` | State snapshot/restore | Restored bag continues exact sequence | [x] |
+| `WS-BAG-05` | Remaining counts | Bag size/remaining items stay consistent | [x] |
+
+### 2.5 Word Bank — `WordBankTest.gd`
+
+| ID | Case | Expected | Status |
+|---|---|---|---|
+| `WS-BANK-01` | Category count | 10 category ids load from `.tres` | [x] |
+| `WS-BANK-02` | Total word count | 693 normalized words across categories | [x] |
+| `WS-BANK-03` | Normalization | Uppercase, accents stripped, no whitespace/invalid chars | [x] |
+| `WS-BANK-04` | Unique/valid words | No empty/duplicate malformed entries | [x] |
+
+### 2.6 Word Selection — `WordSelectionTest.gd`
+
+| ID | Case | Expected | Status |
+|---|---|---|---|
+| `WS-SEL-01` | Deterministic seed | Same seed + category yields same picks | [x] |
+| `WS-SEL-02` | Minimum word count | Honours 80% minimum per difficulty | [x] |
+| `WS-SEL-03` | Category count | Draws 1/1/2/4 categories per difficulty | [x] |
+| `WS-SEL-04` | Unique words | Selected words unique and length-valid | [x] |
+| `WS-SEL-05` | Result shape | `WordSelectionResult` carries categories/words metadata | [x] |
+
+### 2.7 Generator — `WordSearchGeneratorTest.gd`
+
+| ID | Case | Expected | Status |
+|---|---|---|---|
+| `WS-GEN-01` | Target placement | Places target words at allowed directions | [x] |
+| `WS-GEN-02` | 80% tolerance | Succeeds with ≥ 80% placed and reports missing | [x] |
+| `WS-GEN-03` | No overlap conflict | Crossings only where letters match | [x] |
+| `WS-GEN-04` | Grid dimensions | Grid rows/columns match difficulty size | [x] |
+| `WS-GEN-05` | Determinism | Same config/seed matches parity fixture | [x] |
+| `WS-GEN-06` | Difficulty directions | Easy restricts directions; master allows all 8 | [x] |
+| `WS-GEN-07` | Path read | `read_path(start,end)` returns placed word or empty | [x] |
+| `WS-GEN-08` | 15×15 timing | 15×15 placement completes well under 0.5 s | [x] |
+
+### 2.8 Hints — `HintSystemTest.gd`
+
+| ID | Case | Expected | Status |
+|---|---|---|---|
+| `WS-HINT-01` | Per-level catalog | Each difficulty returns 3 Spanish hints | [x] |
+| `WS-HINT-02` | Invalid level | Empty/unknown returns fallback/no hints gracefully | [x] |
+| `WS-HINT-03` | Draw order access | `get_hints()` returns ordered copies | [x] |
+| `WS-HINT-04` | UI highlight rule | 3 hints/game, 3 s full-word highlight, non-color 3 px border | [x] smoke + code review |
+
+### 2.9 Per-Game Run — `WordSearchRunTest.gd`
+
+| ID | Case | Expected | Status |
+|---|---|---|---|
+| `WS-RUN-01` | Default difficulty | Resolves `facil` when unset | [x] |
+| `WS-RUN-02` | Select/resolve | Selected difficulty returned without global state | [x] |
+| `WS-RUN-03` | Reset | Clears selection and bag | [x] |
+| `WS-RUN-04` | Seeded picks | Seed controls bag/word selection deterministically | [x] |
+| `WS-RUN-05` | Independent instances | Two runs do not share mutable state | [x] |
+
+### 2.10 Reference Parity — `ParityVectorsTest.gd`
+
+| ID | Case | Expected | Status |
+|---|---|---|---|
+| `WS-PAR-01` | Generator vectors | Grids and placements match `fixtures/step4_parity.json` | [x] |
+| `WS-PAR-02` | Selection vectors | Category ids/words match fixture | [x] |
+| `WS-PAR-03` | Shuffle vectors | Draw sequences and continuation match fixture | [x] |
+| `WS-PAR-04` | Catalog/hint vectors | Level metadata and hint strings match fixture | [x] |
+| `WS-PAR-05` | Pure isolation | Pure rules avoid `Node`/`SceneTree`/`get_node` | [x] grep/lint gate |
+
+---
+
+## 3. Integration Smoke — `GameHostLoopSmoke.gd`
+
+Runs 20 cycles of menu → difficulty selector → game → pause/resume/exit →
+drag selection → win → save → menu with real scenes/services.
+
+| ID | Case | Expected | Status |
+|---|---|---|---|
+| `WS-INT-01` | Enter game | Selector launches `GameHost` with chosen difficulty | [x] smoke |
+| `WS-INT-02` | Pause/resume | Tree pauses, modal processes while paused, timer/input stop, resume restores | [x] smoke |
+| `WS-INT-03` | Pause exit | No win registered; cleanup restores unpaused tree/menu | [x] smoke |
+| `WS-INT-04` | Drag/selection | Board accepts straight selection and `WordSearchBoard` path | [x] smoke |
+| `WS-INT-05` | Hint | 3 hints, 3 s highlight window and button text update | [x] smoke/unit helpers |
+| `WS-INT-06` | Win | All words found emits result, shows `FELICIDADES`, saves stats | [x] smoke |
+| `WS-INT-07` | Retry/reset | New board resets timer, hints, zoom and pending list | [x] smoke/code |
+| `WS-INT-08` | Stats | `Plays`/`Wins`/best time/score and 20-win unlock update | [x] smoke 20 wins |
+| `WS-INT-09` | Navigation cleanup | Returns to menu/selector; pending config cleared | [x] smoke |
+| `WS-INT-10` | Orphans/root nodes | Orphan count stable (`baseline=0`, `max=0`), `root_children=6` | [x] smoke |
+| `WS-INT-11` | No stationarity leak | 20 cycles keep repeated entry/exit clean with no pause leak | [x] smoke |
+
+---
+
+## 4. UI, Accessibility and Manual Checks
+
+| ID | Case | Expected | Status |
+|---|---|---|---|
+| `WS-UI-01` | TopHud content | `SOPA DE LETRAS`, difficulty/level, timer, `X/Y Palabras` | [x] code/smoke |
+| `WS-UI-02` | Footer wrapping | Pending words first; found words wrapped with `WS-Tachado` strikethrough | [x] code |
+| `WS-UI-03` | Hint button states | `Pista (3..1)`, `Sin pistas` disabled at 0 | [x] code |
+| `WS-UI-04` | Cell states | Idle/selected/found/hint distinguishable by border width/shape + color | [x] code |
+| `WS-UI-05` | Invalid feedback | 0.5 s flash, no penalty, repeat words rejected | [x] code/unit |
+| `WS-UI-06` | Touch targets | All game buttons ≥ 56×56 px | [x] layout/code / [ ] device |
+| `WS-UI-07` | Warm palette only | `WS-*` scope; no cold `Placa`/`HeaderBannerColor`/`Turquesa` in game | [x] palette audit |
+| `WS-UI-08` | Spanish copy | All labels/modals/footer strings Spanish | [x] code review |
+| `WS-UI-09` | Text sizes | Normal/Large/Extra large without clipping | [ ] device |
+| `WS-UI-10` | Visual references | Compare with `images/wathersoup.jpeg`, `sub-manu.jpeg`, `modals.jpeg` | [ ] manual |
+| `WS-UI-11` | Contrast | Text ≥ 4.5:1, borders ≥ 3:1 in warm scope | [x] automated helpers / [ ] visual |
+| `WS-UI-12` | Zoom | 1.0×–2.5× in 0.25 steps, reset on new game | [x] code / [ ] touch feel |
+| `WS-UI-13` | Android lifecycle | Pause/background/audio behaves correctly | [ ] device |
+| `WS-UI-14` | Performance | 60 fps low-end; load < 0.5 s | [x] gen timing / [ ] device |
+
+---
+
+## 5. Severity and Exit Criteria
+
+| Severity | Description | Example |
 |---|---|---|
-| **VT-WS-05** | Seleccionar una palabra completa | La palabra en el panel inferior muestra `~~PALABRA~~` con tachado visual |
-| **VT-WS-06** | Verificar tachado después de encontrar | El texto de la palabra encontrada tiene línea central visible |
-| **VT-WS-07** | Cambiar entre estados de celda | Transición fluida de Normal → Encontrado con cambio de color turquesa `#099c92` y texto blanco `#FFFFFF` |
----
+| P0 | Blocker/data loss/crash | Entering game freezes; save corrupts |
+| P1 | Prevents play or accessibility failure | Board cannot be selected; clipped text |
+| P2 | Annoying with workaround | Footer wraps awkwardly; hint button unclear |
+| P3 | Cosmetic | Slight offset in label |
 
-## 4. Pruebas de Sistema, HUD y Progresión
-
-| ID | Área | Descripción del Test | Criterio de Aprobación |
-|---|---|---|---|
-| **ST-WS-01** | Footer de Palabras | Encontrar una palabra de la lista. | La palabra se tacha visualmente y se mueve automáticamente al final de la lista inferior. |
-| **ST-WS-02** | Sistema de Pistas | Activar Pista con 3 disponibles. | La palabra objetivo resplandece por 3 segundos. Contador decrementa a 2. |
-| **ST-WS-03** | *Retirado* | ~~Rewarded Ads~~ | Retirado por decisión C2: la Sopa no tiene anuncios ni recarga de pistas. Ver `plan.md` §2. |
-| **ST-WS-04** | Desbloqueo de Nivel | Completar la partida número 20 en dificultad Fácil. | `SaveManager` registra el progreso, aparece el modal *"¡Has desbloqueado el nivel Medio!"* y se activa el submenú. |
-| **ST-WS-05** | Modal de Victoria | Encontrar todas las palabras del tablero. | Aparece el modal con animación de confeti Pixel Art, tiempo final transcurrido y botones "Siguiente Partida" / "Menú Principal". |
+No release with an open P0/P1 in navigation, gameplay, persistence,
+accessibility or Android lifecycle. Every pure rule change must be paired with
+runner parity/unit coverage, and host/UI changes must keep the 20-cycle smoke
+and zero-orphan checks green.

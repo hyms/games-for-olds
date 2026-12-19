@@ -1,117 +1,100 @@
-# Clásicos Mente Activa 2D
+# Documentation Index — Clásicos Mente Activa 2D
 
-> Colección modular de minijuegos clásicos desarrollada en **Godot Engine 4.x (C# / .NET)**, aplicando patrones de arquitectura limpia, bajo acoplamiento y estética retro de **Pixel Art Puro**.
+> Project docs index for the clean standard-Godot branch
+> `migration/gdscript-clean`: **Godot 4.8 · typed GDScript**, no `.NET`/Mono.
+> All `.md` docs are in English; all in-game UI and copy stay in Spanish.
 
----
+## Stack and Architecture
 
-## 🛠️ Stack Tecnológico y Requisitos
-- **Motor de Videojuegos:** Godot Engine 4.x (Edición .NET / C#)
-- **Lenguaje:** C# (.NET 6.0 / 8.0 SDK)
-- **Gestor de Paquetes / Dependencias:** NuGet (integrado en el ecosistema .NET)
+- **Engine:** standard Godot 4.8, viewport 360×640 portrait (`canvas_items`,
+  `expand`), Nearest texture filtering.
+- **Language:** strictly typed GDScript (`RefCounted`/`Resource` pure rules,
+  explicit types, `Array[T]`, seeded `RandomNumberGenerator`).
+- **Autoloads:** `Palette`, `SaveManager`, `ThemeManager`, `AudioManager`,
+  `SceneManager`.
+- **Visual source of truth:** `autoloads/Palette.gd` owns every color literal;
+  `core/theme/style_factory.gd` builds all `StyleBoxFlat` and the single runtime
+  `Theme` via `ThemeManager`; scenes only use theme type variations.
+- **Shared components:** `scenes/ui/components/TopHud.tscn`,
+  `PixelButton.tscn`, `ResultModal.tscn`.
+- **Minigame contract:** `core/minigame_base.gd` (`MinigameBase`) emits
+  `finished(result: Dictionary)`, `paused_requested()` and `back_requested()`;
+  `core/game_host.gd` + `scenes/game/GameHost.tscn` own real tree pause,
+  `SaveManager.register_result`, `ResultModal`, retry and cleanup/navigation.
+- **Word Search:** `minigames/word_search/` holds pure rules (`WordPath`,
+  `DragSelection`, `WordSelection`, `WordSearchGenerator`, `HintSystem`,
+  `ShuffleBagSystem`, `WordSearchRun`, catalogs) plus `WordSearchMain.gd/.tscn`
+  and `WordSearchBoard.gd`.
 
----
-
-## 🏛️ Arquitectura de Software y Patrones de Diseño
-
-El proyecto sigue una arquitectura modular orientada a componentes y dominios desacoplados:
-
-1. **Singleton Pattern (`ThemeManager.cs`):**
-   - Administra los tokens globales de color (`ThemeData`) e inyecta actualizaciones en tiempo real a todas las vistas suscritas mediante eventos `event Action`.
-2. **Factory Pattern (`WordGridContainer` + `WordSearchGenerator`):**
-   - Encargado de la instanciación y distribución procedural de las celdas del tablero según la dificultad del minijuego.
-3. **Strategy Pattern (`WordSearchGenerator`):**
-   - Desacopla los algoritmos de colocación de palabras (horizontal, vertical, diagonal, inverso) cumpliendo con el principio abierto/cerrado (OCP).
-4. **Observer Pattern (Eventos C# `event Action`):**
-   - Comunicación unidireccional y desacoplada para señales de juego (aciertos de palabras, uso de pistas, finalización de niveles y menú de pausa).
-
-### Principios de Arquitectura:
-- **SOLID:** Especial foco en *Single Responsibility Principle (SRP)* y *Open/Closed Principle (OCP)*.
-- **DRY & KISS:** Centralización de temas/estilos y código conciso sin sobre-ingeniería.
-- **YAGNI:** Implementación estricta de lo requerido por la especificación.
-
----
-
-## 🎨 Estética Visual y Reglas de Arte (Pixel Art Puro)
-
-- **Cero Suavizado:** Todo elemento visual (`StyleBoxFlat`, fuentes, bordes) se configura estrictamente con `AntiAliasing = false` y `CornerRadius = 0`.
-- **Garantía Anti-Fantasma (Opacidad 100%):** Prohibido el uso de canales alfa reducidos (`< 1.0`) o transparencias en celdas activas o encontradas.
-- **Jerarquía Tipográfica Oficial:**
-  - `PressStart2P.ttf`: Títulos principales y banners de cabecera (`PixelBanner`).
-  - `VCR_OSD_Mono.ttf`: HUD de control, cronómetro (`00:50`), contadores, menú de pausa y botones (`PixelButton`).
-  - `PixelOperator.ttf`: Celdas del tablero (`PixelCell`) y lista de palabras pendientes en el panel inferior (`WordsPanel`).
-
----
-
-## 📂 Organización y Estructura del Proyecto (Godot 4 C#)
+## Repository Tree
 
 ```text
 res://
-│
+├── autoloads/
+│   ├── Palette.gd                  # Sole color source: global tokens + WS-* scope
+│   └── SceneManager.gd             # Scene routing, transition curtain, game config handoff
 ├── core/
-│   ├── ThemeData.cs              # Clases de datos para tokens de color globales
-│   ├── ThemeManager.cs           # Singleton de gestión y cambio de temas en tiempo real
-│   └── AccessibleTheme.tres      # Recursos base de tema Godot
-│
+│   ├── minigame_base.gd            # MinigameBase contract
+│   ├── game_host.gd                # GameHost: pause, save, modal, cleanup
+│   ├── SaveManager.gd              # JSON persistence and per-game stats
+│   ├── ThemeManager.gd             # Runtime Theme + text-size accessibility
+│   ├── AudioManager.gd             # BGM/SFX buses
+│   ├── Utils.gd                    # Seeded RNG helpers (pure)
+│   ├── theme/style_factory.gd      # StyleBoxFlat and Theme factory
+│   └── ui/{pixel_button,result_modal,top_hud}.gd
 ├── scenes/
-│   ├── ui/                       # UI Global y transversal reutilizable
-│   │   ├── components/
-│   │   │   ├── PixelButton.cs / .tscn   # Botón táctil estándar con profundidad
-│   │   │   ├── PixelBanner.cs / .tscn   # Encabezados con marco retro de 3px
-│   │   │   ├── PixelHeaderHUD.cs / .tscn# Barra superior (Atrás, Pausa, Cronómetro)
-│   │   │   └── PixelConfettiEmitter.cs  # Partículas CpuParticles2D para victorias
-│   │   └── menus/
-│   │       └── PauseMenu.cs / .tscn     # Menú de pausa global superpuesto
-│   │
-│   └── minigames/
-│       └── word_search/          # Módulo específico del minijuego Sopa de Letras
-│           ├── WordSearchMain.cs # Coordinador principal de lógica y eventos
-│           ├── WordGridContainer.cs  # Layout y renderizado del tablero de celdas
-│           ├── WordSearchGenerator.cs # Colocación procedural de palabras
-│           ├── WordSearchVisuals.cs   # Estilos y métricas visuales del tablero
-│           ├── WordSearchHud.cs   # HUD y panel inferior (WordsPanel)
-│           ├── WordCell.cs        # Celda interactiva de la grilla
-│           ├── WordsPanel.cs      # Panel inferior: palabras pendientes y tachados
-│           ├── BoardInputHandler.cs # Manejo de entrada y selección por arrastre
-│           ├── DragSelection.cs   # Trazo de selección de palabras
-│           ├── HintSystem.cs      # Sistema de pistas
-│           ├── ShuffleBagSystem.cs # Mezcla de palabras/letras
-│           ├── WordPath.cs        # Ruta de selección de palabra
-│           ├── WordSelection.cs   # Lógica de selección de palabras
-│           ├── WordTraceOverlay.cs # Overlay visual de trazo
-│           └── DifficultyCatalog.cs / DifficultyConfig.cs # Catálogo y configuración de dificultades
-│
+│   ├── boot/Boot.tscn              # Splash/loading main scene
+│   ├── game/GameHost.tscn
+│   └── ui/components/{TopHud,PixelButton,ResultModal}.tscn
+├── minigames/word_search/
+│   ├── WordSearchMain.gd/.tscn     # extends MinigameBase; UI wiring
+│   ├── WordSearchBoard.gd          # Board rendering, drag, hints, zoom
+│   ├── WordPath.gd / DragSelection.gd / WordSelection.gd
+│   ├── WordSearchGenerator.gd / WordPlacement.gd / GenerationResult.gd
+│   ├── HintSystem.gd / ShuffleBagSystem.gd
+│   ├── DifficultyCatalog.gd / DifficultyConfig.gd / WordSearchRun.gd
+│   └── README.md
+├── resources/
+│   ├── difficulties/*.tres
+│   └── themes/{WordBank.gd,WordSearchTheme.gd,themes/*.tres}
+├── ui/
+│   ├── main_menu/                  # MainMenu, GameCard
+│   ├── difficulty_selector/        # DifficultySelector
+│   ├── stats/                      # StatsScreen
+│   └── settings/                   # SettingsScreen
+├── tests/
+│   ├── run_tests.gd                # Headless pure/parity runner
+│   ├── unit/*Test.gd
+│   ├── integration/GameHostLoopSmoke.gd
+│   └── fixtures/step4_parity.json
 ├── docs/
-│   ├── word_search/              # Documentación del minijuego Sopa de Letras
-│   │   ├── spec.md               # Especificación técnica detallada del minijuego
-│   │   ├── plan.md               # Plan de trabajo del minijuego
-│   │   ├── plan_audit.md         # Auditoría y roadmap del minijuego
-│   │   ├── art_direction.md      # Dirección de arte del minijuego
-│   │   ├── test.md               # Pruebas del minijuego
-│   │   └── wathersoup.jpeg       # Referencia visual del mockup
-│   ├── art_direction.md          # Dirección de arte global (paleta, tipografía, herencia)
-│   ├── plan.md                   # Plan de trabajo global
-│   ├── spec.md                   # Spec global del producto
-│   ├── test.md                   # Pruebas globales
-│   └── readme.md                 # Resumen de documentación
-└── README.md
+│   ├── spec.md / plan.md / test.md / art_direction.md / readme.md
+│   ├── audit_and_plan.md
+│   ├── images/menu-main.jpeg       # Immutable reference assets
+│   └── word_search/{spec,plan,test,art_direction}.md + images/*.jpeg
+├── README.md
+└── project.godot
 ```
 
----
+## Verification Commands
 
-## ⚙️ Compilación y Ejecución
-
-### 1. Prerrequisitos
-- Tener instalado **Godot 4.x (Edición .NET)**.
-- Tener instalado el **.NET SDK** compatible (6.0 o superior).
-
-### 2. Compilación de C# (.NET CLI)
-Puedes verificar y compilar la solución C# desde la terminal raíz con:
 ```bash
-dotnet build --configuration Debug
+GODOT_BIN=/home/helier/projects/Godot_v4.8-stable_linux.x86_64
+"$GODOT_BIN" --headless --path . --check-only --quit
+"$GODOT_BIN" --headless --path . -s res://tests/run_tests.gd
+"$GODOT_BIN" --headless --path . -s res://tests/integration/GameHostLoopSmoke.gd
+rg -n "\.cs|\.csproj|dotnet|C#" --glob '!docs/**' --glob '!.git/**' --glob '!.agents/**' .
 ```
-*(Debe compilar con `0 Error(s)` y `0 Warning(s)`)*.
 
-### 3. Ejecución en Godot
-- Abre el **Godot Editor (versión .NET)**.
-- Importa el proyecto seleccionando el archivo `project.godot`.
-- Presiona **F5** para ejecutar la escena principal.
+## Canonical Docs
+
+- [Audit and migration plan](audit_and_plan.md)
+- [Global specification](spec.md)
+- [Global plan](plan.md)
+- [Global test plan](test.md)
+- [Global art direction](art_direction.md)
+- [Word Search spec](word_search/spec.md)
+- [Word Search plan](word_search/plan.md)
+- [Word Search tests](word_search/test.md)
+- [Word Search art direction](word_search/art_direction.md)
+- [Tests runner notes](../tests/README.md)

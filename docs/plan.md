@@ -1,545 +1,315 @@
-# Plan de Trabajo Global — Clásicos Mente Activa 2D (v0.3)
+# Global Work Plan — Clásicos Mente Activa 2D
 
-> **Documento SDD global del producto.**
-> Roadmap, decisiones y checklist de alto nivel. El detalle de cada juego vive en
-> su propio `plan.md`.
+> **Global product SDD.** Roadmap, decisions and high-level checklist for branch
+> `migration/gdscript-clean`. Detailed game work lives in each game `plan.md`.
 >
-> **Versión:** 0.3 · **Fecha:** 26/10/2026 · **Estado:** Fase 3 en curso
-> **Documentación relacionada:** [Spec global](spec.md) · [Pruebas globales](test.md) ·
-> [Sopa de Letras](word_search/spec.md)
+> **Version:** 0.4 · **Status:** Steps 0–6 complete (Step 7 final
+> verification/export pending). **Engine:** standard Godot 4.8 · strict typed
+> GDScript, no `.NET`/Mono.
 >
-> **Language rule:** English applies to `.md` documentation/plans only; all
-> in-game UI, menus, modals, buttons, labels, and player-facing copy remain Spanish.
+> **Related docs:** [Global spec](spec.md) · [Global tests](test.md) ·
+> [Art direction](art_direction.md) · [Word Search spec](word_search/spec.md) ·
+> [Word Search plan](word_search/plan.md)
+>
+> **Language rule:** `.md` docs in English; all in-game UI/copy in Spanish.
 
-## Leyenda
+## Legend
 
-- `[x]` Hecho y verificado en Godot
-- `[ ]` Pendiente
-- 🟡 Parcial o pendiente de verificación
-- 🔜 En curso (siguiente tarea a atacar)
-- **P1** Bloqueante para la fase · **P2** Importante · **P3** Mejora
+- `[x]` Implemented and verified in code/headless checks
+- `[ ]` Pending or manual device verification not yet performed
+- 🟡 Partial — implemented, but a manual/device acceptance item remains
 
 ---
 
-## Decisiones tomadas
+## Decisions
 
-| ID | Decisión | Resultado |
-|----|----------|-----------|
-| D1 | Estructura de carpetas | **Mantener la estructura actual del skill:** `autoloads/`, `core/`, `ui/`, `minigames/`, `resources/`, `assets/`, `tests/`, `docs/`. Sin migración a `scenes/`. |
-| D2 | Pistas | **Cada juego las define.** La Sopa usa 3 por nivel, sin anuncios. El global no impone contadores. |
-| D3 | Tiempo y estadísticas | **Pantalla global por juego** con nivel actual, mejor tiempo del nivel actual y mejor puntaje. El tiempo se mide en segundo plano. |
-| D4 | Modo accesible | **Solo cambia el tamaño del texto:** Normal 20 px, Grande 24 px, Muy grande 28 px. No cambia el viewport ni reduce los objetivos táctiles. |
-| D5 | Publicidad | **Entra al final (Fase 8).** Solo banners en la parte superior del menú principal y de estadísticas. Nunca en partidas. Sin Rewarded Ads en el MVP. |
-| D6 | Dificultad | **Cada juego define sus dificultades.** La Sopa define cuatro: Fácil (8×8/5), Medio (10×10/8), Difícil (12×12/12) y Maestro (15×15/20). |
-| D7 | Testing framework (historical) | **GdUnit4Net (C#) headless via `dotnet test`** on `main`. Frozen as the C# baseline test reference; superseded by D9 for `migration/gdscript-clean`. |
-| D8 | Language (historical) | **C# 12 on .NET 8 / Godot 4.7 .NET (Mono)** (repo `csproj` currently targets `net9.0`). Frozen on `main`; superseded by D9 for `migration/gdscript-clean`. |
-| D9 | Migration target | **Typed GDScript on standard Godot 4.7.2** on branch `migration/gdscript-clean`: no C#/.NET/Mono, no `.csproj`/`.sln`/`[dotnet]`, headless GDScript test runner (`Godot --headless -s res://tests/run_tests.gd`) plus `--check-only`. Pure rules ported with deterministic C# parity; `Palette.gd` is the sole color source and `MinigameBase`/`GameHost` define the minigame contract. All in-game UI/copy stays Spanish. |
+| ID | Decision | Result |
+|----|----------|--------|
+| D1 | Folder structure | Keep `autoloads/`, `core/`, `ui/`, `minigames/`, `resources/`, `assets/`, `tests/`, `docs/` |
+| D2 | Hints | Each game owns its hints. Word Search: 3 per game, no ads |
+| D3 | Time and stats | Global per-game stats: current level, best time, best score; elapsed time non-punitive |
+| D4 | Accessible text size | Text-only scaling: Normal 20 px, Large 24 px, Extra large 28 px; viewport/touch targets unchanged |
+| D5 | Advertising | No ad provider in the clean branch; no ads inside gameplay. Word Search has no rewarded hints |
+| D6 | Difficulties | Each game defines its own. Word Search: Fácil 8×8/5, Medio 10×10/8, Difícil 12×12/12, Maestro 15×15/20 |
+| D7 | Historical baseline | Legacy baseline frozen on `main` as reference only; superseded by D9 |
+| D8 | Historical stack | Legacy stack frozen on `main` only; superseded by D9 |
+| D9 | Active migration target | **Typed GDScript on standard Godot 4.8**, branch `migration/gdscript-clean`: no `.cs`/`.csproj`/`.sln`/`[dotnet]`/Mono, `Palette.gd` sole color source, `MinigameBase`/`GameHost` contract, headless GDScript runner (`tests/run_tests.gd`) + `--check-only`. All in-game UI stays Spanish |
 
-> **Decision status:** D7 and D8 are historical (C# `main` baseline only). D9 is the
-> active target for the clean standard-Godot branch.
-
-### 1.1 Replan de la Sopa (27/10/2026) — C1–C8
-
-Tras la reescritura de `docs/word_search/spec.md` y `test.md`, se cerraron
-ocho decisiones que ajustan D3 y D6 sin romperlos. Detalle completo en
-[docs/word_search/plan.md §2](word_search/plan.md).
-
-| # | Decisión |
-|---|----------|
-| C1 | Se mantiene la ruta `minigames/word_search/` (D1); se corrige la línea `scenes/…` de la spec. |
-| C2 | Sin anuncios en la Sopa: 3 pistas fijas por nivel; se retira `ST-WS-03` (rewarded). |
-| C3 | Se adoptan 4 dificultades: Fácil 8×8/5, Medio 10×10/8, Difícil 12×12/12, Maestro 15×15/20. |
-| C4 | Selección **solo por arrastre**, con excepción documentada al principio “sin gestos finos”. |
-| C5 | Viewport 360×640; 375×812 solo como equipo de prueba. |
-| C6 | 20 partidas ganadas para desbloquear cada nivel siguiente. |
-| C7 | Fórmula de puntaje nueva, definida en la Fase 8 de la Sopa. |
-| C8 | Zoom por pinch **más** botones + / − y Centrar. |
-| C9 | Safe Area / Notch / Acordeón: la UI respeta márgenes de seguridad globales para que el título, HUD y panel de palabras no se oculten detrás de la cámara frontal ni los bordes curvados del dispositivo. Contemplada en `core/SafeAreaManager.cs` y `docs/spec.md §8.4`. |
-| C10 | Rediseño del footer de palabras: flujo continuo con auto-wrapping en línea, separado limpiamente, en lugar de lista de una sola columna. |
-| C11 | Paleta de colores centralizada en `core/AccessibleTheme.tres` (tema global) y `WordSearchTheme.tres` (tema de la partida): `#b0c2cc`, `#efefee`, `#fffcfb`, `#4e6077` aplicados mediante `Theme` y `StyleBox` de Godot, sin hardcodeo en las escenas. |
-
-### 1.1.1 Alineación de documentos (con readme + specs)
-
-| Origen | Hallazgo | Acción | Aplica |
-|--------|----------|--------|--------|
-| `docs/readme.md` árbol | Ubica el juego bajo `scenes/minigames/word_search/` | Corregir a `minigames/word_search/` (D1/C1) | `docs/spec.md` §4 |
-| `docs/word_search/spec.md` §3 | Usa "Experto" (14×14/15×15, 12–15 palabras) | Conformar a C3/D6: "Maestro" (15×15, 20 palabras, 8 dirs) | `docs/word_search/spec.md` §3.4 |
-| `docs/word_search/spec.md` §4.1 | "20 victorias / bloque, 2 por categoría" | Conformar a C6: "20 partidas ganadas por nivel para desbloquear el siguiente" | `docs/word_search/spec.md` §4.1 |
-
-> Decisions C1–C11 and D1–D9 are closed. D7/D8 are historical; D9 is the active migration target. The spec must conform to them, not the reverse.
+Word Search decisions C1–C11 (closed): keep `minigames/word_search/`; no ads;
+4 difficulty levels; drag selection; 360×640 viewport; 20 wins to unlock next
+level; score formula C7; board zoom buttons + reset; safe-area margins; continuous
+wrapped footer; color centralization through `Palette.gd`/`style_factory.gd`.
 
 ---
 
-## Orden de dependencias
+## Dependency Order
 
 ```text
-Fase 0  Base técnica (hecha)
-Fase 1  Sopa: base funcional (hecha con salvedades)
-   │
-Fase 2  Alineación SDD y decisiones (hecha)
-   │
-Fase 3  Servicios core + GdUnit4Net (en curso)
-   │
-   └─► Migración typed GDScript (D9, branch migration/gdscript-clean)
-   │
-Fase 4  BaseMinigame + ajustes + estadísticas + texto accesible
-   │
-Fase 5  Sopa: cierre de jugabilidad
-   ├──────────────► Fase 6  Tangram
-   └──────────────► Fase 7  Lógica de Bloques
-                         │
-Fase 8  Publicidad (banners en menú y estadísticas)
-   │
-Fase 9  Calidad, rendimiento y entrega
+Step/Phase 0  Technical base (done)
+Phase 1       Word Search base/rules (done)
+Phase 2       SDD alignment and decisions (done)
+Phase 3       Core services + headless tests (done in GDScript)
+Phase 4       MinigameBase + GameHost + shared UI (done)
+Phase 5       Word Search gameplay closure (done)
+Phase 6       Tangram (pending)
+Phase 7       Blocks logic (pending)
+Phase 8       Ads (not part of current clean branch)
+Phase 9       Quality, performance and non-.NET export
 ```
 
-Regla: ninguna fase de juego se cierra sin sus servicios core y sin sus pruebas
-mínimas.
+---
+
+## Phase 0 — Technical Base
+
+- [x] Folder structure (`autoloads/`, `core/`, `ui/`, `minigames/`, `resources/`, `assets/`, `tests/`, `docs/`).
+- [x] Portrait 360×640, `canvas_items`, expand, mobile orientation.
+- [x] Touch-to-mouse desktop emulation.
+- [x] Five GDScript autoloads in `project.godot`: `Palette`, `SaveManager`, `ThemeManager`, `AudioManager`, `SceneManager`.
+- [x] Shared accessible theme built from tokens/fonts.
+- [x] Reusable `PixelButton` (minimum 56×56, focus ring).
+- [x] Main menu with three game cards and Quit.
+- [x] Global and Word Search SDD docs.
+- [x] `.gitignore`, `.gitattributes`, remote origin.
 
 ---
 
-## Fase 0 — Base técnica
+## Phase 1 — Word Search Base and Rules
 
-- [x] Estructura actual de carpetas (`autoloads/`, `core/`, `ui/`, `minigames/`, `resources/`, `assets/`, `tests/`, `docs/`).
-- [x] Proyecto en vertical 360×640, estirado `canvas_items`, orientación móvil.
-- [x] Emulación de toque → ratón para escritorio.
-- [x] Five autoloads registered in `project.godot`: `SaveManager`, `ThemeManager`, `AudioManager`, `AdManager`, `SceneManager` (C# on `main`; typed GDScript equivalents on `migration/gdscript-clean`, plus `Palette`). `SceneManager` provides route-based navigation and typed signals.
-- [x] Tema accesible compartido con tipografía y estilos de alto contraste.
-- [x] Componente `BigButton` reutilizable (mínimo 56×56, foco).
-- [x] Menú principal con los tres juegos y Salir.
-- [x] Documentación SDD global y del primer minijuego.
-- [x] Skill del proyecto (`godot4-mastery`) con guías y catálogo de errores.
-- [x] Repositorio con `.gitignore`, `.gitattributes` y remoto `origin`.
+- [x] Word Search spec, plan and test docs.
+- [x] 10 categories / 693 normalized words in `.tres` resources (`WordBank`).
+- [x] `WordSearchTheme.normalize_word()` / `validate()` and length filters.
+- [x] Seeded `WordSearchGenerator` with configurable directions and 80% tolerance.
+- [x] `ShuffleBagSystem`, `WordSelection`, `WordSelectionResult`.
+- [x] Pure typed GDScript rules with reference parity vectors (`tests/fixtures/step4_parity.json`).
+- [x] Strict typing; no `Node`/`SceneTree`/`get_node` in pure rules; no static session state.
 
 ---
 
-## Fase 1 — Sopa de Letras: base funcional
+## Phase 2 — SDD Alignment and Decisions
 
-> **Actualización 28/10/2026:** el banco de la Sopa pasó de 5 temáticas a
-> **10 categorías y 693 palabras** (Fase 1 del [plan del juego](word_search/plan.md),
-> decisión C9), con `WordBank` y `ShuffleBagSystem` validados por `UT-WS-06`
-> y `UT-WS-07`.
-
-- [x] Spec, plan y pruebas del minijuego.
-- [x] Recurso de temática editable y cinco temáticas.
-- [x] Normalización de palabras y filtros de longitud.
-- [x] Generador procedural con diagonales e invertidas configurables.
-- [x] Celdas con estados normal / seleccionada / encontrada.
-- 🟡 Selección por toque inicial + final: la ruta no se completa y la validación solo ve la primera celda.
-- 🟡 Validación de palabras: código presente pero inoperante hasta corregir la selección.
-- [x] Contador, botones Volver / Reiniciar / Pista y paso de temática.
-- [x] Tipado estricto corregido en los scripts actuales.
-
-> La Fase 1 no se cierra hasta corregir la selección en la Fase 5.
+- [x] D1–D9 resolved (D7/D8 historical, D9 active typed GDScript).
+- [x] Word Search spec/plan/test aligned to 4 levels, 3 hints, no ads, scoring.
+- [x] Cross-document links checked (Step 6 sync).
 
 ---
 
-## Fase 2 — Alineación SDD y decisiones
+## Phase 3 — Core Services and Headless Tests
 
-> Cerrada el 26/10/2026. Todos los documentos son coherentes entre sí y no
-> quedan P0/P1 documentales.
+### 3.1 Infrastructure
 
-- [x] Resolve D1–D9 (see decisions table; D7/D8 historical, D9 active).
-- [x] Reescribir `docs/spec.md` con estructura actual, estadísticas, texto accesible y publicidad al final.
-- [x] Reescribir `docs/test.md` con GdUnit4Net, servicios, estadísticas y banners.
-- [x] Reescribir este plan con el orden definitivo.
-- [x] Actualizar `docs/word_search/spec.md` con niveles, 3 pistas y puntaje.
-- [x] Actualizar `docs/word_search/plan.md` con estados reales.
-- [x] Actualizar `docs/word_search/test.md` con límite de pistas, niveles y estadísticas.
-- [x] Revisar enlaces y rutas entre documentos (0 enlaces rotos).
-- [x] Cerrar la revisión SDD de la Sopa sin P0/P1 documentales.
-
----
-
-## Fase 3 — Servicios core y pruebas (P1) 🔜
-
-> **Autoloads (aligned with `project.godot`):** `project.godot` registers five
-> autoloads: `SaveManager`, `ThemeManager`, `AudioManager`, `AdManager`, and
-> `SceneManager` (all C# on `main`). `SceneManager` acts as the navigation/service
-> facade; tests may instantiate services in isolation. On `migration/gdscript-clean`
-> the autoloads become typed GDScript and `Palette` is added as the sole color
-> source (see `docs/audit_and_plan.md` Steps 1–2).
-
-### 3.1 Infraestructura
-
-- [x] Instalar GdUnit4Net y documentar la ejecución headless (`tests/README.md`).
-- [x] Crear `tests/unit` y `tests/integration` con convención de nombres.
-- [ ] Primeros tests puros: `WordGenerator`, `WordSearchTheme` y serialización JSON.
-      (`WordSearchTheme` hecho en `tests/unit/WordSearchThemeTest.cs`.)
-- [ ] Comando de tests reproducible en CI.
+- [x] Headless GDScript test runner `tests/run_tests.gd` (exits non-zero on failure).
+- [x] `tests/unit/*Test.gd` + `tests/unit/TestAssert.gd` collector.
+- [x] `tests/integration/GameHostLoopSmoke.gd` loop/leak smoke.
+- [x] Zero-.NET `rg` gate documented and passing.
 
 ### 3.2 SaveManager
 
-- [ ] Esquema JSON v1: `version`, `settings`, `stats`.
-- [ ] Valores por defecto y creación del archivo si no existe.
-- [ ] Escritura segura (temporal + reemplazo).
-- [ ] Recuperación ante JSON corrupto con respaldo.
-- [ ] Migración por versión.
-- [ ] API de ajustes: volúmenes, tamaño de texto, tema y movimiento reducido.
-- [ ] API de estadísticas: `current_level`, `best_time_seconds`, `best_score`, `plays`, `wins`.
-- [ ] Señal `data_changed`.
-- [ ] Tests `CORE-SAVE-01` a `CORE-SAVE-06`.
+- [x] JSON v1 schema with `Version`, `Settings`, `Stats`.
+- [x] Defaults and first-run file creation.
+- [x] Safe write (temp + backup + rename).
+- [x] Backup restore on corrupt JSON.
+- [x] Version migration hook.
+- [x] Settings API (theme, text size, audio flags) persisted.
+- [x] Stats API (`CurrentLevelId`, `Plays`, `Wins`, `BestTimeSeconds`, `BestScore`).
+- [x] `register_result` + `save_to_file`; 20-win unlock log.
+- [ ] Full coded tests `CORE-SAVE-01`…`06` beyond smoke coverage.
 
 ### 3.3 ThemeManager
 
-- [ ] Tres paletas: Papel Cálido, Oscuro Alto Contraste, Azul Calma.
-- [ ] Tamaños de texto Normal / Grande / Muy grande, solo tipografía.
-- [ ] Aplicación en caliente a la escena actual.
-- [ ] Validación de contraste ≥ 4,5:1 en texto y ≥ 3:1 en bordes.
-- [ ] Señales `theme_changed` y `text_size_changed`.
-- [ ] Tests `CORE-THEME-01` a `CORE-THEME-03`.
+- [x] Runtime `Theme` via `style_factory.build_theme()` with dark-contrast/high-contrast token mapping.
+- [x] Text sizes Normal/Large/Extra large (text-only).
+- [x] Hot runtime theme application; `theme_changed` / `text_size_changed` signals.
+- [x] Contrast helpers in `Palette.gd`; shared component contrast verified headlessly.
+- [ ] Manual visual check of all theme/text-size combinations on device.
 
 ### 3.4 AudioManager
 
-- [ ] Buses BGM y SFX.
-- [ ] Volumen general, por bus y silencio total.
-- [ ] Persistencia de ajustes.
-- [ ] Pausa/reanudación en segundo plano.
-- [ ] Tests `CORE-AUDIO-01` a `CORE-AUDIO-03`.
+- [x] BGM/SFX bus setup and volume/mute API.
+- [x] Settings persistence hooks.
+- [ ] Manual background/lifecycle audio verification.
 
-### 3.5 AdManager
+### 3.5 Advertising
 
-- [ ] Interfaz de proveedor de banners.
-- [ ] Proveedor no-op para editor, escritorio y offline.
-- [ ] Señales `banner_loaded` y `banner_failed`.
-- [ ] Ubicaciones permitidas: `main_menu` y `stats`.
-- [ ] Sin anuncios en partidas.
-- [ ] Tests `CORE-AD-01` a `CORE-AD-04`.
+- [x] No ads in gameplay; no ad provider/autoload in the clean branch.
+- [ ] Future banner provider/consent flow (post-MVP, Phase 8).
 
 ### 3.6 SceneManager
 
-- [ ] Navegación a menú, estadísticas, ajustes y juegos.
-- [ ] Exposición de `save`, `theme`, `audio` y `ads`.
-- [ ] Transiciones con fundido.
-- [ ] Tests de navegación y cambio de escena repetido.
+- [x] Route navigation to menu/selector/game/screens.
+- [x] Transition curtain on every `go_to` / `go_to_packed`.
+- [x] Pending game config handoff (`go_to_game` / `take_pending_game_config`).
+- [x] 20-cycle navigation/game smoke without orphan nodes.
 
 ---
 
-## Fase 4 — BaseMinigame, ajustes y estadísticas (P1)
+## Phase 4 — MinigameBase, Settings and Stats
 
-### 4.1 BaseMinigame
+### 4.1 MinigameBase / GameHost
 
-- [ ] Escena/clase base con encabezado, pausa, final de partida y acceso a ajustes.
-- [ ] Gancho de estadísticas: nivel, tiempo, puntaje y resultado.
-- [ ] Espacio opcional para ayudas propias del juego.
-- [ ] Sin publicidad dentro de la base.
-- [ ] Migrar la Sopa a `BaseMinigame`.
+- [x] `core/minigame_base.gd` contract (`finished`, `paused_requested`, `setup`, `start_game`, `set_paused`; `back_requested`).
+- [x] `core/game_host.gd` + `scenes/game/GameHost.tscn` entry, real pause, resume order, save, modal, retry, cleanup.
+- [x] No ads in the contract.
+- [x] Word Search migrated to `MinigameBase` (`WordSearchMain extends MinigameBase`).
 
-### 4.2 Ajustes
+### 4.2 Settings
 
-- [ ] Acceso desde el menú y desde la pausa.
-- [ ] Audio y música (on/off y volumen).
-- [ ] Tamaño de texto: Normal / Grande / Muy grande.
-- [ ] Selector de tema de color.
-- [ ] Movimiento reducido.
-- [ ] Estadísticas y reinicio con confirmación.
-- [ ] Persistencia inmediata.
+- [x] Access from main menu.
+- [x] Audio/music flags, text size, color theme, stats reset with confirmation.
+- [x] Immediate persistence through `SaveManager`.
+- [ ] Access from pause menu (currently pause modal offers resume/restart/exit; settings remain in main menu).
 
-### 4.3 Pantalla de estadísticas
+### 4.3 Stats Screen
 
-- [ ] Acceso desde el menú principal.
-- [ ] Tarjeta por juego: nivel actual, mejor tiempo del nivel y mejor puntaje.
-- [ ] Reinicio de estadísticas con confirmación.
-- [ ] Contenedor de banner en la parte superior (no-op hasta Fase 8).
-- [ ] Pruebas `STAT-01` a `STAT-07`.
+- [x] Access from main menu.
+- [x] Per-game card: current level, best time and best score.
+- [x] Stats reset with confirmation.
+- [ ] Manual device verification of long-term stats display.
 
-### 4.4 Fondo animado y texto accesible
+### 4.4 Animated Background and Accessible Text
 
-- [ ] Fondo pixel art en bucle con presupuesto de rendimiento.
-- [ ] Opción de movimiento reducido.
-- [ ] Verificar 60 fps con el fondo activo.
-- [ ] Verificar que el texto grande no desborda en 360×640, 20:9 y tablet.
-- [ ] Verificar 56×56 px en los tres tamaños de texto.
+- [x] Pixel-art static/animated background tokens and performance-conscious panels.
+- [ ] Reduced-motion setting if background animation is enabled.
+- [ ] Manual overflow verification at 20/24/28 px in 360×640, 20:9 and tablet.
 
-### 4.5 Dirección de arte (P2)
+### 4.5 Art Direction
 
-Fuente: [`docs/art_direction.md`](art_direction.md) · Plantilla aprobada
-`docs/word_search/wathersoup.jpeg` · Manifiesto `assets/asset-manifest.json`.
-
-- [x] Analizar la plantilla y extraer paleta, geometría y contrastes.
-- [x] Crear `docs/art_direction.md` y `assets/asset-manifest.json`.
-- [x] Fuentes elegidas e instaladas: Press Start 2P (letras del tablero, OFL) y
-      Atkinson Hyperlegible (interfaz, OFL) en `assets/fonts/`.
-- [x] Iconos generados: `tools/generate_icons.py` → `assets/icons/*.png` (10 iconos).
-- [x] `StyleBox` de celda, placa, botón y píldora en `core/ui/PixelStyles.cs`
-      y `core/AccessibleTheme.tres` con la paleta del template.
-- [x] Contrastes verificados: texto negro sobre turquesa, cian y azul; borde
-      oscuro `#535456`; variantes de borde `#04544d` y `#8a4600` (≥ 3:1).
-      Automatizado en `tests/unit/PixelStylesTest.cs`.
-- [x] Botones de navegación de 56×56 px lógicos (mayores que en el template).
-- [x] Estados de celda nunca solo por color (borde, ✔ o pulso).
-- [ ] Comparar en editor con la plantilla a resolución nativa (usuario).
+- [x] Visual reference analyzed; palette/geometry/contrast extracted.
+- [x] `docs/art_direction.md` and `assets/asset-manifest.json`.
+- [x] Fonts installed: PressStart2P, VCR OSD Mono, PixelOperator, Atkinson Hyperlegible.
+- [x] Icon set generated: `tools/generate_icons.py` → `assets/icons/*.png`.
+- [x] Palette `autoloads/Palette.gd` + `style_factory.gd` + shared Theme variations.
+- [x] Zero color literals outside `Palette.gd`; contrast checks automated.
+- [x] Navigation buttons ≥ 56×56 logical; non-color cell states.
+- [ ] Final visual comparison with references on editor/device.
 
 ---
 
-## Fase 5 — Sopa de Letras: cierre de jugabilidad
+## Phase 5 — Word Search Gameplay Closure
 
-### 5.1 Selección por arrastre (P1)
+### 5.1 Drag Selection
 
-- [ ] Selección iniciada con `ScreenTouch` y seguida con `ScreenDrag`.
-- [ ] Construir la ruta recta completa al soltar (extremos incluidos).
-- [ ] Rechazar selecciones no alineadas o de una sola celda.
-- [ ] Validar por secuencia de celdas y por palabra, en cualquier sentido.
-- [ ] Feedback de selección inválida sin penalización (desvanecido 0,5 s).
-- [ ] Impedir iniciar selección en celdas ya encontradas.
+- [x] `ScreenTouch` start, `ScreenDrag` tracking, mouse emulation.
+- [x] Straight path on release with endpoints included; direction snap/lock.
+- [x] Reject misaligned/one-cell selections; invalid flash 0.5 s, no penalty.
+- [x] Validate against pending words in selected direction; found-word repeat rejected.
+- [x] Cancel when pointer leaves board; trace overlay drawn by board.
 
-### 5.2 Tablero y niveles (P1)
+### 5.2 Board and Levels
 
-- [ ] Tablero visible y completo en 8×8, 10×10, 12×12 y 15×15.
-- [ ] Celda adaptable al espacio disponible (sin 48 px fijos).
-- [ ] Proporciones del template: celda 41 px, separación 6 px, margen 19 px.
-- [ ] Variación de estilo “WordCell”.
-- [ ] Temática por defecto si se abre la escena directamente.
-- [ ] Handoff del selector con la señal oficial de cambio de escena.
-- [ ] Selector de nivel Fácil / Medio / Difícil / Maestro con candados y
-      progreso “X/20”.
-- [ ] Tablero completo en 360×640, 20:9 y tablet.
+- [x] Complete 8×8, 10×10, 12×12, 15×15 boards with fit-to-area layout.
+- [x] Cell size adapts to available area; centered with grid gap.
+- [x] Zoom 1.0×–2.5× with +/− buttons and reset-to-1× on new game.
+- [x] Selector launches `GameHost` with chosen difficulty (`facil`, `medio`, `dificil`, `maestro`).
+- [x] Difficulty selector shows all four level cards.
+- [ ] Lock badges / X of 20 progress UI on selector (stats already track wins/current level).
 
-### 5.3 Lista de palabras y pistas (P1)
+### 5.3 Word List and Hints
 
-- [ ] Lista de palabras visible y actualizada; las encontradas se tachan y
-      pasan al final.
-- [ ] 3 pistas por nivel, con contador visible.
-- [ ] Pista resalta una palabra pendiente durante 3 s.
-- [ ] Botón “Sin pistas” al agotarlas; se restauran al reiniciar.
-- [ ] Feedback no cromático al usar la pista.
+- [x] Footer lists pending words and moves found words to end with strikethrough (`WS-Tachado`).
+- [x] Continuous flow with auto-wrap; Spanish labels.
+- [x] 3 hints per game with visible counter `Pista (N)` / `Sin pistas`.
+- [x] Hint highlights full pending word for 3 s with `pista_acento` border (non-color cue).
+- [x] Hints restored on retry/restart; no ads/rewarded flow.
 
-### 5.4 Progreso, puntaje y estadísticas (P1)
+### 5.4 Progress, Score and Stats
 
-- [ ] Contador sincronizado y reinicio limpio.
-- [ ] Desbloqueo del nivel siguiente tras 20 partidas ganadas (C6).
-- [ ] Mensaje de victoria con tiempo, puntaje, Repetir y Volver.
-- [ ] Fórmula de puntaje de la Sopa y multiplicador por nivel (C7).
-- [ ] Registro de nivel, tiempo y puntaje al terminar.
-- [ ] `best_time_seconds` y `best_score` del nivel actual.
-- [ ] Pausa con acceso a ajustes.
+- [x] Counter and timer synced; timer non-punitive; resets on restart.
+- [x] Score formula C7 with level multipliers (1.0/1.25/1.5/2.0).
+- [x] `GameHost` validates result and calls `SaveManager.register_result` + persist.
+- [x] 20-win unlock tracking/log in `SaveManager`; current level updated.
+- [x] `ResultModal` victory (`FELICIDADES`) / defeat / pause (`PAUSA`) actions.
+- [x] Real pause stops tree; resume/restart/exit clean.
+- [ ] Manual editor/Android visual/UX verification.
 
-### 5.5 Pruebas del minijuego (P1)
+### 5.5 Tests
 
-- [ ] Actualizar `test.md` con los casos nuevos.
-- [ ] Tests unitarios de generación, selección y puntaje.
-- [ ] Pruebas manuales en editor y Android.
-- [ ] Cerrar todos los P0/P1 de la revisión SDD.
+- [x] Pure/parity runner covers `UT-WS-01`…`07`, DragSelection, HintSystem, ShuffleBag, catalog, WordBank, WordSelection, WordSearchRun, generator/selection/shuffle parity.
+- [x] `GameHostLoopSmoke.gd`: 20 cycles menu → selector → game → pause/resume/exit → drag → win → save → menu, 591 checks, 0 failed, 0 orphans.
+- [ ] Separate automated integration suite for every legacy `IT-WS`/`VT-WS`/`ST-WS` ID beyond smoke coverage.
+- [ ] Close manual P0/P1 visual review items.
 
 ---
 
-## Fase 6 — Tangram / Puzles de encaje
+## Phase 6 — Tangram / Fit Puzzles (Pending)
 
-- [ ] Crear documentación SDD del minijuego (`spec`, `plan`, `test`).
-- [ ] Escena del juego y acceso desde el menú.
-- [ ] Siete piezas clásicas con estilo pixel art.
-- [ ] Arrastrar, soltar, rotar por pasos y snap con tolerancia.
-- [ ] Niveles y dificultades propias como datos editables.
-- [ ] Ayudas propias definidas en su `spec.md`.
-- [ ] Puntaje propio y estadísticas por nivel.
-- [ ] Pausa, ajustes y accesibilidad (sin gestos finos, sin tiempo).
-- [ ] Pruebas unitarias, de integración y manuales.
+- [ ] SDD docs (`spec`, `plan`, `test`) before code.
+- [ ] Game scene and menu access (currently locked "Próximamente").
+- [ ] Seven classic pieces, drag/drop, step rotation, snap tolerance.
+- [ ] Levels/difficulties as editable data; hints, score and per-level stats.
+- [ ] Pause, settings/accessibility, tests.
 
 ---
 
-## Fase 7 — Lógica de Bloques
+## Phase 7 — Blocks Logic (Pending)
 
-- [ ] Crear documentación SDD del minijuego (`spec`, `plan`, `test`).
-- [ ] Escena del juego y acceso desde el menú.
-- [ ] Tablero, cápsulas, movimiento, giro y caída.
-- [ ] Detección de líneas de cuatro o más, eliminación y cadenas.
-- [ ] Condiciones de nivel completado y fin de partida.
-- [ ] Modo relajado por defecto y modo normal.
-- [ ] Niveles, dificultades y ayudas propias.
-- [ ] Puntaje propio y estadísticas por nivel.
-- [ ] Pausa accesible y colores distinguibles por forma/símbolo.
-- [ ] Pruebas unitarias, de integración y manuales.
+- [ ] SDD docs before code.
+- [ ] Game scene and menu access (currently locked "Próximamente").
+- [ ] Board, capsules, movement, rotation, line clear, chains.
+- [ ] Relaxed default mode and normal mode; levels/hints/score/stats.
+- [ ] Accessible pause and shape/symbol cues; tests.
 
 ---
 
-## Fase 8 — Publicidad (banners)
+## Phase 8 — Advertising (Future)
 
-> Entra al final, cuando los servicios y los juegos estén estables.
-
-- [ ] Seleccionar un plugin de banners compatible con Godot 4.7.
-- [ ] Configurar IDs de prueba y modo test.
-- [ ] Implementar consentimiento (UMP/GDPR).
-- [ ] Banner en la parte superior del menú principal.
-- [ ] Banner en la parte superior de estadísticas.
-- [ ] Reserva de espacio y reacomodo sin saltos al ocultarse.
-- [ ] Ocultar banner offline.
-- [ ] Fallo de carga sin bloquear la app.
-- [ ] Proveedor no-op en editor/escritorio.
-- [ ] Política de privacidad y ficha de tienda.
-- [ ] Pruebas `ADS-01` a `ADS-07`.
+- [ ] Decide whether a banner provider returns after current clean branch scope.
+- [ ] Consent, offline hiding, no-op editor provider, top banner only in menu/stats.
+- [ ] Never in gameplay or rewarded flows.
 
 ---
 
-## Fase 9 — Calidad, rendimiento y entrega
+## Phase 9 — Quality, Performance and Non-.NET Export
 
-### 9.1 Pruebas globales (P1)
+### 9.1 Global Tests
 
-- [ ] Ejecutar los planes de los tres juegos.
-- [ ] Ejecutar `docs/test.md` completo en editor y Android.
-- [ ] Probar 16:9, 18:9, 19.5:9 y 20:9.
-- [ ] Usabilidad con usuarios 40+ y 60+.
-- [ ] Consola sin errores ni advertencias nuevas.
+- [ ] Execute full global test plan in editor and Android.
+- [ ] Test 16:9, 18:9, 19.5:9, 20:9 and tablet.
+- [ ] Usability sessions 40+/60+.
+- [ ] Console clean of new errors/warnings.
 
-### 9.2 Rendimiento (P1)
+### 9.2 Performance
 
-- [ ] 60 fps en gama baja (mínimo 55 puntual).
-- [ ] Arranque < 3 s; carga de nivel < 0,5 s.
-- [ ] Memoria < 150 MB.
-- [ ] Sin fugas al cambiar de escena.
-- [ ] Segundo plano correcto.
+- [x] 15×15 generation measured < 0.5 s in headless parity output (~70–85 ms).
+- [ ] 60 fps on low-end device (min 55).
+- [ ] Cold boot < 3 s; level load < 0.5 s on device.
+- [x] 20 scene/game cycles with no orphan nodes (headless smoke).
+- [ ] Memory < 150 MB over 15 min; background lifecycle verified.
 
-### 9.3 Accesibilidad y contenido (P1)
+### 9.3 Accessibility and Content
 
-- [ ] Contraste en las tres paletas.
-- [ ] Texto Normal / Grande / Muy grande sin desbordes.
-- [ ] 56×56 px en todos los modos.
-- [ ] Estadísticas correctas por juego y nivel.
-- [ ] Textos, tutoriales y ayuda revisados.
+- [ ] Contrast verified on all three themes on device.
+- [ ] Text Normal / Large / Extra large without overflow on device.
+- [ ] 56×56 px in all modes on device.
+- [x] Stats registered/persisted per game/level; 20-win flow smoke.
+- [ ] Copy/tutorial/help reviewed in Spanish.
 
-### 9.4 Exportación y publicación (P1)
+### 9.4 Export and Release
 
-- [ ] Instalar plantillas de exportación.
-- [ ] Configurar preset Android.
-- [ ] Build firmado e instalación limpia.
-- [ ] Permisos mínimos, offline y políticas de tienda.
-- [ ] Ficha, capturas y política de privacidad.
-- [ ] Publicar y archivar copia.
+- [ ] Install standard (non-.NET) export templates.
+- [ ] Configure Android preset without Mono templates.
+- [ ] Signed build and clean install; smoke on device.
+- [ ] Minimal permissions, offline, store listing/privacy.
+- [ ] Publish and archive.
 
 ---
 
-## Plan de acción inmediato
+## Risks and Assumptions
 
-> Orden de ejecución desde el estado actual.
-
-### Paso 0 — Decisiones y documentación (hecho)
-
-- [x] D1–D9 resolved (D7/D8 historical, D9 active migration target).
-- [x] `docs/spec.md` v0.3.
-- [x] `docs/test.md` v0.3.
-- [x] `docs/plan.md` v0.3.
-- [x] Sopa: pistas 3 por partida y sin anuncios.
-- [x] Sopa: niveles Fácil / Medio / Difícil.
-- [x] Sopa: puntaje y estadísticas.
-- [x] Profesiones: `FARMACEUTICO` sustituida por `MECANICO`.
-
-### Paso 1 — Cerrar la documentación de la Sopa
-
-- [x] Actualizar `docs/word_search/plan.md` con estados reales.
-- [x] Actualizar `docs/word_search/test.md` con pistas, niveles y estadísticas.
-- [x] Revisar enlaces y matriz de trazabilidad.
-
-### Paso 2 — Infraestructura de pruebas
-
-- [x] Instalar GdUnit4Net.
-- [x] Ejecución headless documentada.
-- [ ] Primeros tests puros. (`WordSearchTheme` hecho.)
-
-### Paso 3 — Servicios core
-
-1. SaveManager.
-2. ThemeManager (solo texto).
-3. AudioManager.
-4. AdManager (no-op).
-5. SceneManager (navegación y servicios).
-
-### Paso 4 — BaseMinigame, ajustes y estadísticas
-
-- [ ] Base común.
-- [ ] Ajustes con tamaño de texto.
-- [ ] Pantalla de estadísticas.
-- [ ] Fondo animado y movimiento reducido.
-
-### Paso 5 — Cierre de la Sopa
-
-- [ ] Selección real.
-- [ ] Tablero 8×8 / 10×10.
-- [ ] Lista de palabras.
-- [ ] 3 pistas.
-- [ ] Niveles, puntaje y estadísticas.
-- [ ] Pruebas completas.
-
-### Paso 6 — Tangram y Bloques
-
-- [ ] Documentación SDD antes de programar.
-- [ ] Implementación con sus propias dificultades, ayudas y puntajes.
-
-### Paso 7 — Publicidad
-
-- [ ] Banners en menú y estadísticas.
-- [ ] Consentimiento, offline y no-op.
-
-### Paso 8 — Calidad y entrega
-
-- [ ] Regresión, rendimiento, APK firmado y publicación.
-
-### Orden de commits sugerido
-
-1. `docs: decisiones D1-D7 y spec v0.3`
-2. `docs: pruebas v0.3 y plan v0.3`
-3. `docs: Sopa con niveles, 3 pistas y puntaje`
-4. `test: instalar GdUnit4Net`
-5. `feat: SaveManager`, `feat: ThemeManager`, `feat: AudioManager`, `feat: AdManager`
-6. `feat: BaseMinigame, ajustes y estadísticas`
-7. `fix(word_search): selección, tablero y pistas`
-8. `feat: Tangram`, `feat: Lógica de Bloques`
-9. `feat: banners en menú y estadísticas`
-10. `chore: exportación y publicación`
+| Risk | Impact | Mitigation |
+|------|--------|------------|
+| Large text overflows buttons/lists | Poor legibility | Test 20/24/28 px at 360×640, 20:9, tablet; allow height growth |
+| 15×15 cells too small on touch | Hard to drag | Fit layout + zoom + reset button + ≥ 56×56 controls |
+| Stats/progression mismatch | Confusing progress | Keep `CurrentLevelId`, `Wins`, `BestTimeSeconds`, `BestScore` per game |
+| Pause state leak across scenes | Frozen app | `GameHost` cleanup + `_exit_tree` unpause + smoke check |
+| Corrupt JSON | Data loss | Atomic temp write + backup + migration |
+| JSON schema changes | Broken saves | Versioned save with defaults merge |
 
 ---
 
-## Backlog global
+## SDD Governance
 
-- [ ] Nuevos juegos clásicos (dominó, memori, crucigramas, sudoku fácil).
-- [ ] Nuevas temáticas para Sopa de Letras.
-- [ ] Más niveles para Tangram y Bloques.
-- [ ] Reto diario opcional sin presión de tiempo.
-- [ ] Multijugador local por turnos.
-- [ ] Narración de instrucciones por voz.
-- [ ] Más paletas de alto contraste y ajustes de daltonismo.
-- [ ] Exportación de progreso.
-- [ ] Versión para tablets con áreas mayores.
-- [ ] iOS.
-
----
-
-## Definición de terminado (global)
-
-Un juego se considera terminado cuando:
-
-1. Su `spec.md` está implementado y verificado.
-2. Su `test.md` se ejecutó completo en editor y Android.
-3. Los servicios core que usa tienen pruebas automatizadas.
-4. No quedan defectos P0 ni P1 abiertos.
-5. Cumple accesibilidad: 56×56 px, texto escalable sin desbordes, contraste y estados no solo por color.
-6. Sus ayudas y dificultades cumplen su propio `spec.md`.
-7. Sus estadísticas (nivel, mejor tiempo y mejor puntaje) se registran y muestran.
-8. Está integrado en el menú y se juega de principio a fin.
-9. Está reflejado en este plan y en su plan específico.
-
----
-
-## Riesgos y supuestos
-
-| Riesgo | Impacto | Mitigación |
-|--------|---------|------------|
-| El texto grande desborda botones o listas | Mala legibilidad | Probar 20/24/28 px en E1/E5/E6; permitir crecimiento en altura |
-| La selección por toques no se completa | Juego injugable | Corregir ruta y validación en Fase 5 con tests |
-| Tablero 10×10 con celdas pequeñas | Dificultad táctil | Celdas ≥ 30 px, toques y pruebas con usuarios |
-| Estadísticas mal definidas | Progreso confuso | `current_level`, `best_time_seconds` y `best_score` por nivel |
-| Publicidad invasiva | Abandono | Solo banners en menú y estadísticas, nunca en partida |
-| Plugin de banners incompatible | Retraso | Spike en Fase 8 y proveedor no-op |
-| JSON corrupto | Pérdida de datos | Escritura atómica, respaldo y migración |
-| Dificultades mal calibradas | Frustración | Cada juego las define y las prueba en su spec |
-| Fondo animado en gama baja | Caída de FPS | Presupuesto y movimiento reducido |
-| Tipado estricto en C# | Retrasos | Skill del proyecto y catálogo de errores |
-
----
-
-## Gobernanza SDD
-
-- Cada minijuego nace con `spec.md`, `plan.md` y `test.md` antes de su lógica.
-- Los documentos globales resumen y enlazan; no duplican reglas de juego.
-- Toda tarea completada se marca en el plan correspondiente.
-- Todo cambio de reglas se refleja primero en el spec y luego en el código y las pruebas.
-- Decisions D1–D9 are closed and documented (D7/D8 historical, D9 active).
-- Ninguna fase se cierra con P0/P1 abiertos ni con contradicciones entre documentos.
+- Every minigame starts with `spec.md`, `plan.md` and `test.md` before logic.
+- Global docs summarize and link; they do not duplicate game rules.
+- Every completed task is checked in its plan; docs stay in English, UI in Spanish.
+- Rule changes are reflected first in spec, then code and tests.
+- No phase closes with open P0/P1 defects or doc contradictions.

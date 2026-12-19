@@ -5,9 +5,11 @@
 > `test.md`, `/docs`, and visual references, plus the typed-GDScript migration
 > plan for standard Godot.
 >
-> **Audited base:** current `main` · Godot 4.7.2 project (.NET 10 / Mono)
-> **Status:** audit complete; document consolidated (Phases 1–4 + Final); **Steps 0–2 complete**.
-> **Baseline:** V1 C# reference on `main` — build `0 Warning(s), 0 Error(s)`; tests `122 passed / 0 failed / 122 total`. V2 clean branch `migration/gdscript-clean` has no .NET code. **Steps 3–5 complete.**
+> **Audited base:** historical `main` · Godot 4.7.2 project (.NET 10 / Mono);
+> this legacy stack is frozen as reference only and superseded by the clean
+> branch target (D9).
+> **Status:** audit complete; document consolidated (Phases 1–4 + Final); **Steps 0–6 complete**.
+> **Baseline:** V1 historical C# reference on `main` — build `0 Warning(s), 0 Error(s)`; tests `122 passed / 0 failed / 122 total`. V2 clean branch `migration/gdscript-clean` has no `.NET` code and **Steps 3–6 complete**.
 > **Godot binaries:** Mono `4.7.2` `/home/helier/Downloads/Godot_v4.7.2-stable_mono_linux_x86_64/Godot_v4.7.2-stable_mono_linux.x86_64` for `.NET` tests; standard `4.8` `/home/helier/projects/Godot_v4.8-stable_linux.x86_64` for GDScript `--check-only` / migration.
 > **Active source of truth:** `docs/` + this document.
 >
@@ -463,45 +465,51 @@ copy reference colors literally.
 
 ### 3.3 `plans` / SDD / `test.md` / code cross-check
 
-| Source | Drift / contradiction | Proposed resolution |
-|--------|-----------------------|---------------------|
-| `docs/plan.md` D7/D8 | Fixes GdUnit4Net and "C# 12 on .NET 8" as final state; actual `csproj` uses .NET 10; GDScript migration contradicts D7/D8 | **Resolved in Step 0:** D7/D8 marked historical; D9 added (typed GDScript, standard Godot, headless GDScript runner) |
-| `docs/plan.md` Phase 3 | Says "`SceneManager` remains the only autoload", but `project.godot` registers 5 (`SaveManager`, `ThemeManager`, `AudioManager`, `AdManager`, `SceneManager`) | **Resolved in Step 0:** text aligned with the 5 real autoloads |
-| `docs/plan.md` checklist | Several `[ ]` already implemented (Save/Theme/Audio/Ad managers and tests exist); Phase 3 "in progress" | Reconcile checklist against code/tests; add loading screen task (P0-1) and migration |
-| `docs/spec.md` §2/§4 | Mentions "C# + Godot 4", `GameManager.cs`, `PixelBanner`, `scenes/minigames`; paths `docs/minigames/<game>/` | Rewrite to standard GDScript, real tree, and `docs/<game>/` |
-| `docs/spec.md` §3 vs `docs/art_direction.md` | Old palette (`#EBF2F5`, `#A0BFC7`, `#099c92`, `#6C95A1`) without `WS-*` or current tokens; contradicts current art direction | Reduce spec to "inherits palette from art_direction §4 + local extension" and drop duplicate hex |
-| `docs/word_search/spec.md` §2 | Still cold turquoise palette (`#EBF2F5`, `#099C92`, `#FFFFFF`); contradicts `word_search/art_direction.md` v1.1 (coral `WS-Acento`, wood/cream) | Update §2 to `WS-*` tokens and link global matrix |
-| `docs/word_search/spec.md` §4.2 vs plan/test | Spec: hint lasts **1.5 s** and "first letter blinks"; plan/test: **3 s** and "word highlights" | Lock one rule (recommended: 3 s, full word highlight) in spec and test |
-| `docs/word_search/spec.md` §4.3 vs code | Names `LevelCompleteModal`, C# `PixelConfettiEmitter`; code uses `CompletionModal`/`%WinModal` | Rename to blueprint `ResultModal` and sync |
-| `docs/word_search/plan.md` | Version 0.7 with "Phases 2 and 3 complete"; references GdUnit4Net/C#, `docs/word_search/wathersoup.jpeg` (stale path) | Update version/status, `images/…` paths, GDScript stack, real checkboxes |
-| `docs/word_search/test.md` | Cites nonexistent files (`PixelCellVisualStateTest.cs`, `PixelCellThemeTest.cs`, `WordSearchWordTest.cs`, `WordSearchGameTest.cs` only `.uid`); duplicated sections 2.2/3; VT-WS uses turquoise `#099c92`/white then `#04544d`; CA-01/CA-02 tied to `dotnet test` | Rewrite as GDScript test plan, drop duplicates and ghost files, unify `WS-*` tokens and headless command |
-| `docs/test.md` | Strategy tied to GdUnit4Net, C#, `dotnet test --collect`; no loading screen or 6-failure baseline mention | Migrate framework to GDScript runner, add startup/parity cases, record baseline |
-| `docs/readme.md` | C#/.NET 6-8 stack, tree with `GameManager`, `PixelBanner`, `PauseMenu`, `scenes/minigames`, nonexistent `plan_audit.md`, `dotnet build` command | Rewrite tree, stack, standard Godot commands, links |
-| `README.md` (root) | Same C#/.NET stack, `GameManager`, structure, and .NET build | Update alongside GDScript branch |
-| `docs/word_search/art_direction.md` | Links `plan_audit.md` (missing), `wathersoup.jpeg` at root (now in `images/`), `.cs` implementation, "pending formalize in ThemeData/PixelStyles" | Update links to `images/`, reference `Palette`/`style_factory.gd`, remove `plan_audit.md` or create it |
-| Code vs docs | `PixelStyles` uses `#477987` and `Arena #A0BFC7`; canonical docs `#4E6077` and `#B0C2CC`; `ThemeManager` duplicate hex | Resolve in `Palette.gd` and contrast tests (Step 1) |
+All items below were resolved during Steps 0–5 and documentation was synced in
+Step 6. Historical drift is retained for traceability only.
 
-### 3.4 `/docs` update assessment
+| Source | Historical drift / contradiction | Resolution |
+|--------|----------------------------------|------------|
+| `docs/plan.md` D7/D8 | Legacy baseline froze a different stack; GDScript migration contradicted D7/D8 | **Resolved:** D7/D8 marked historical; D9 active typed GDScript on standard Godot 4.8 |
+| `docs/plan.md` Phase 3 | Said "`SceneManager` remains the only autoload", while `project.godot` registers five | **Resolved:** aligned with five active GDScript autoloads (`Palette`, `SaveManager`, `ThemeManager`, `AudioManager`, `SceneManager`) |
+| `docs/plan.md` checklist | Several `[ ]` items already implemented in code | **Resolved:** checklist reconciled against code/tests with real `[x]`/`[ ]` states |
+| `docs/spec.md` §2/§4 | Mentioned legacy `.cs`/`GameManager`, `PixelBanner`, `scenes/minigames`, `docs/minigames/<game>/` | **Resolved:** rewritten to typed GDScript, real tree and `docs/<game>/` |
+| `docs/spec.md` §3 vs `docs/art_direction.md` | Old cold palette hexes without `WS-*` or current tokens | **Resolved:** spec references global palette matrix + additive `WS-*` scope without duplicate stale hexes |
+| `docs/word_search/spec.md` §2 | Listed cold turquoise palette and old component names | **Resolved:** warm/wood/cream/coral `WS-*` scope, `Palette.gd`/`style_factory.gd`, `ResultModal`, `MinigameBase`/`GameHost` |
+| `docs/word_search/spec.md` §4.2 | Hint rule conflicted between 1.5 s first-letter blink and 3 s word highlight | **Resolved (locked):** 3 hints per game, full pending word highlighted for 3 s with 3 px non-color border |
+| `docs/word_search/spec.md` §4.3 vs code | Listed legacy `PixelConfettiEmitter`/`LevelCompleteModal` | **Resolved:** no confetti in current UI; victory/defeat/pause handled by shared `ResultModal` through `GameHost` |
+| `docs/word_search/plan.md` | Old status/version, legacy stack, stale `docs/word_search/wathersoup.jpeg` path | **Resolved:** current status, typed GDScript stack, `images/` links, real checkboxes |
+| `docs/word_search/test.md` | Listed nonexistent legacy test files, duplicate sections, cold accent hexes | **Resolved:** rewritten as headless GDScript test matrix with current IDs/tokens and commands |
+| `docs/test.md` | Tied to legacy test framework/CLI and lacked startup/parity coverage | **Resolved:** headless `tests/run_tests.gd` + `GameHostLoopSmoke.gd`, parse gate, parity and baseline history |
+| `docs/readme.md` | Legacy stack/tree, ghost files, `plan_audit.md`, `dotnet` command | **Resolved:** synced stack/tree, verification commands and links; `plan_audit.md` links removed |
+| `README.md` (root) | Legacy stack/structure and incomplete verification commands | **Resolved:** synced with `docs/readme.md`, including smoke and zero-`.NET` gate |
+| `docs/word_search/art_direction.md` | Linked missing `plan_audit.md`, stale image paths, legacy implementation names | **Resolved:** `images/` links, `Palette.gd`/`style_factory.gd` implementation, real `TopHud`/`BoardFrame`/`WordsPanel`/`ResultModal` nodes |
+| Code vs docs palette | Legacy styles used differing border/arena hexes and duplicated literals | **Resolved in Step 1:** canonical `autoloads/Palette.gd` (global + `WS-*`), sole literals, contrast helpers/checks |
 
-**Yes, `/docs` needs updating** after the audit: C# stack, old cold palette, and
-`WS-*` warm palette currently coexist, plus cited files/paths that do not exist.
+### 3.4 `/docs` update assessment — completed in Step 6
 
-| File | Update? | What to sync |
-|------|---------|--------------|
-| `docs/spec.md` | Yes (P0) | Standard GDScript/Godot engine, real tree, `docs/<game>/`, palette by reference to `art_direction.md`, `MinigameBase`, startup loading, 360×640 |
-| `docs/plan.md` | Yes (P0) | D7/D8/D9, real autoloads, checkboxes vs code, loading screen task, GDScript migration phase |
-| `docs/test.md` | Yes (P0) | Headless GDScript runner, commands, 6-failure baseline, startup and .NET→GDScript parity cases, remove `dotnet test` coverage |
-| `docs/word_search/spec.md` | Yes (P0) | `WS-*` tokens, unified 3 s hint, `ResultModal`, GDScript engine, `MinigameBase` architecture |
-| `docs/word_search/plan.md` | Yes (P1) | State/version, `images/` paths, stack and test runner, real checkboxes |
-| `docs/word_search/test.md` | Yes (P0) | Remove GdUnit4Net/C# and ghost tests, dedupe sections, coral/cream tokens, IDs, commands |
-| `docs/art_direction.md` | Yes (P1) | Resolve `#4E6077` vs `#477987` and `Arena #B0C2CC` vs `#A0BFC7`; declare `Palette` as matrix implementation; update reference paths |
-| `docs/word_search/art_direction.md` | Yes (P1) | `images/wathersoup.jpeg` etc. paths, remove `plan_audit.md`, update implementation to `Palette`/`style_factory.gd`, tokens now formalized |
-| `docs/readme.md` | Yes (P1) | GDScript stack, real tree with no ghost files, commands, image links |
-| `docs/word_search/plan_audit.md` | Create or remove links | Referenced by `readme.md` and `word_search/art_direction.md` but missing; restore as historical or remove links |
-| `docs/images/*`, `docs/word_search/images/*` | No (link only) | Immutable reference assets; fix doc links to `images/…` |
-| `docs/.gdignore` | No | Correct: excludes `docs/` from Godot import/export |
-| `docs/audit_and_plan.md` | Yes (continuous) | This document; consolidated in Final phase and translated to English |
-| `README.md` (root, outside `/docs`) | Yes (P1) | Stack, architecture, tree, build; consistent with `docs/readme.md` |
+**Yes, `/docs` needed updating** after the audit. The table below records the
+Step 6 resolution; all listed Markdown files are now in English and aligned to
+standard Godot 4.8 typed GDScript, `MinigameBase`, `GameHost`, `Palette.gd`,
+`style_factory.gd`, `TopHud`, `PixelButton`, `ResultModal`, the 3 s hint rule
+and `WS-*` tokens.
+
+| File | Updated? | Synced result |
+|------|----------|---------------|
+| `docs/spec.md` | [x] | Standard Godot 4.8 typed GDScript, real tree, palette by reference, `MinigameBase`/`GameHost`, startup loading, 360×640, no-ads rule |
+| `docs/plan.md` | [x] | Historical D7/D8 + active D9, five real autoloads, real checkboxes, migration phases, loading/startup and export track |
+| `docs/test.md` | [x] | Headless GDScript runner/smoke commands, startup/parity/core cases, baseline history, no legacy test framework references |
+| `docs/art_direction.md` | [x] | Canonical `#4E6077`/`#B0C2CC`, Palette implementation + `WS-*` scope, reference paths, shared component names |
+| `docs/word_search/spec.md` | [x] | `WS-*` tokens, unified 3 s hint, `MinigameBase`/`GameHost`, `ResultModal`, typed GDScript architecture |
+| `docs/word_search/plan.md` | [x] | Current status, `images/` references, GDScript test runner, real checkboxes, pending manual items |
+| `docs/word_search/test.md` | [x] | Headless GDScript test matrix, true IDs/files, warm tokens, commands, no ghost tests or duplicate sections |
+| `docs/word_search/art_direction.md` | [x] | `images/` paths, `Palette`/`style_factory.gd`, real node/style names, `WS-*` warm palette and 3 s hint |
+| `docs/readme.md` | [x] | GDScript stack, real tree, verification commands, canonical links, `plan_audit.md` links removed |
+| `docs/word_search/plan_audit.md` | Removed links | Not created; references removed from synced docs |
+| `docs/images/*`, `docs/word_search/images/*` | Untouched | Immutable reference assets; links point to `images/…` |
+| `docs/.gdignore` | Untouched | Correctly excludes `docs/` from Godot import/export |
+| `docs/audit_and_plan.md` | [x] | This document; status updated through Step 6 |
+| `README.md` (root) | [x] | Stack, architecture, tree, verification commands consistent with `docs/readme.md` |
 
 ---
 
@@ -539,12 +547,13 @@ Step 0 (after Step 0: **122 passed / 0 failed / 122 total**).
 **V2 — Branch `migration/gdscript-clean` (standard Godot, no .NET):**
 ```bash
 GODOT_BIN=/home/helier/projects/Godot_v4.8-stable_linux.x86_64
-"$GODOT_BIN" --headless --path . --check-only
+"$GODOT_BIN" --headless --path . --check-only --quit
 "$GODOT_BIN" --headless --path . -s res://tests/run_tests.gd
-rg -n "\.cs|\.csproj|dotnet|C#" --glob '!docs/**' --glob '!.git/**'
+"$GODOT_BIN" --headless --path . -s res://tests/integration/GameHostLoopSmoke.gd
+rg -n "\.cs|\.csproj|dotnet|C#" --glob '!docs/**' --glob '!.git/**' --glob '!.agents/**' .
 ```
-Criterion: 0 parser errors/warnings, 0 failed tests, deterministic C# parity
-(same grid/coordinates for same seeds), `rg` returns nothing.
+Criterion: 0 parser errors/warnings, 0 failed tests, deterministic parity
+vectors, `rg` returns nothing.
 
 **Step 2 clean-branch note:** Godot 4.8 CLI defines `--check-only` as
 "Only parse for errors and quit (use with `--script`)". Without `--script`, the
@@ -593,6 +602,18 @@ menu -> selector -> game -> pause -> resume/exit -> win -> save -> menu loop
 20 times: `591` checks, `0` failed, `20` wins persisted, orphan nodes stable at
 `0`. P0-3 closed.
 
+**Step 6 done note:** synced `README.md`, `docs/readme.md`, `docs/spec.md`,
+`docs/plan.md`, `docs/test.md`, `docs/art_direction.md` and
+`docs/word_search/{spec,plan,test,art_direction}.md` to English with the
+canonical typed-GDScript/Godot 4.8 architecture, `MinigameBase`, `GameHost`,
+`Palette.gd`, `style_factory.gd`, `TopHud`, `PixelButton`, `ResultModal`, the
+3 s full-word hint rule and `WS-*` tokens; replaced stale checkboxes with real
+status, fixed all `images/` links and removed missing `plan_audit.md`
+references. Link/contradiction audit passes with zero `.cs`/`.csproj`/`dotnet`/
+`C#` occurrences in the synced user-facing docs, and V2 checks remain green
+(`--check-only --quit` exit 0, `STEP4_TESTS passed=2307 failed=0`,
+`STEP5_SMOKE checks=591 failed=0`). Step 7 not started.
+
 ### 4.3 Locked execution checklist (Steps 0–7)
 
 | Step | Focus | Key actions | Acceptance criterion | Verification |
@@ -603,7 +624,7 @@ menu -> selector -> game -> pause -> resume/exit -> win -> save -> menu loop
 | **3** (done) | Startup and pixel-art UI | Added `scenes/boot/Boot.tscn` as `main_scene` (boot splash, threaded `MainMenu` preload, Spanish progress UI, transition curtain in `SceneManager`); created Theme-variation `TopHud.tscn`, `PixelButton.tscn`, `ResultModal.tscn`; removed legacy duplicated/ad-hoc modal layers; rebuilt menu, difficulty selector, stats and settings in Spanish; locked Tangram/Blocks with padlock + "Próximamente" | **Met:** startup loading path works headless; layouts clean at 360×640, 20:9 and tablet; targets ≥ 56×56; 0 color overrides; contrast/non-color cues; curtain on every navigation | Layout/contrast script + V2 |
 | **4** (done) | Pure GDScript rules | Ported `WordPath`, `DragSelection`, `WordSelection`, `WordSearchGenerator`, `HintSystem`, `ShuffleBagSystem`, `DifficultyCatalog/Config`, `WordSearchRun` (per-game, no static session), `WordSearchTheme`/`WordBank`, `WordPlacement`, `GenerationResult`; strict typing, seeded `RandomNumberGenerator`, no `Node`/`SceneTree`/`get_node` in rules; headless `tests/run_tests.gd` + C# parity fixture | **Met:** 0 parity failures (2307 assertions, 0 failed); same grids/coordinates/selections for same seeds; 0 parser errors; no static session state | V2 (`--check-only --quit` + runner + `rg`) |
 | **5** (done) | `MinigameBase` + `GameHost` + Word Search | Added `core/minigame_base.gd`, `core/game_host.gd` + `scenes/game/GameHost.tscn`; `GameHost` handles entry, real pause (`get_tree().paused` + `ResultModal` `PROCESS_MODE_WHEN_PAUSED`), `SaveManager.register_result` + persist, victory/defeat/retry/menu cleanup via `SceneManager`; migrated `WordSearchMain.gd/.tscn` + `WordSearchBoard.gd` (drag, 8/10/12/15, footer, 3 hints at 3 s, 20 wins, no ads, Spanish UI) | **Met:** full loop menu → selector → game → pause → resume/exit → win → save → menu works; `GameHostLoopSmoke.gd`: 591 checks, 0 failed, 20 cycles, 20 wins saved, orphan nodes 0; no `/root` coupling inside minigame | V2 + headless smoke |
-| **6** | Sync `/docs` | Apply table §3.4: `docs/spec.md`, `docs/plan.md`, `docs/test.md`, `docs/word_search/{spec,plan,test,art_direction}.md`, `docs/art_direction.md`, `docs/readme.md`, `README.md`; resolve `plan_audit.md` (create or remove links); unify typed GDScript, `MinigameBase`, `GameHost`, `Palette.gd`, `TopHud`, `PixelButton`, `ResultModal`, 3 s hint, `WS-*`, headless GDScript runner; real checkboxes | 0 C#/GDScript or cold/warm palette contradictions in `docs/` and `plans`; 0 broken links to `images/` or nonexistent files | Cross-review + `rg` |
+| **6** (done) | Sync `/docs` | Apply table §3.4: `docs/spec.md`, `docs/plan.md`, `docs/test.md`, `docs/word_search/{spec,plan,test,art_direction}.md`, `docs/art_direction.md`, `docs/readme.md`, `README.md`; remove `plan_audit.md` links; unify typed GDScript, `MinigameBase`, `GameHost`, `Palette.gd`, `TopHud`, `PixelButton`, `ResultModal`, 3 s hint, `WS-*`, headless GDScript runner; real checkboxes | **Met:** 0 C#/GDScript or cold/warm palette contradictions in synced docs; 0 broken links to `images/` or nonexistent files; all Markdown English, UI Spanish | Cross-review + link script + contradiction `rg` + V2 |
 | **7** | Final verification and non-.NET export | Run V1 (if C# kept as reference) and V2; export Android/desktop with standard templates, no .NET templates/runtime; smoke test: startup with loading screen, menu, full Word Search, stats/settings, save; close P0/P1 in this document | V1: 0 W / 0 E and 0 regressions; V2: 0 parser errors/warnings, 0 failed tests, C# parity; APK/export without `.NET`; P0/P1 closed | V1 + V2 + export/smoke |
 
 Execution rule: perform steps in order; a step is not closed while its
