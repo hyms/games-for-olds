@@ -41,6 +41,15 @@ const SCOPES: Dictionary = {
 		&"ws_celda_aviso": Color("#B07259"),
 		&"ws_cian_titulo": Color("#65B9C4"),
 		&"ws_tachado": Color("#9B4E48"),
+		&"ws_submenu_fondo": Color("#8F6A50"),
+		&"ws_submenu_titulo": Color("#74AAAE"),
+		&"ws_submenu_activo": Color("#F99972"),
+		&"ws_submenu_activo_banda": Color("#F8C69E"),
+		&"ws_submenu_inactivo": Color("#765442"),
+		&"ws_submenu_inactivo_banda": Color("#503D2F"),
+		&"ws_submenu_boton": Color("#F0EEDC"),
+		&"ws_submenu_banda_texto": Color("#B8AC9F"),
+		&"ws_submenu_texto_claro": Color("#F0EEDC"),
 	},
 }
 

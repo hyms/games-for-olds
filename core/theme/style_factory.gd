@@ -22,7 +22,7 @@ static func _margins(box: StyleBoxFlat, left: float, top: float, right: float, b
 	box.content_margin_bottom = bottom
 	return box
 
-static func make_box(bg_token: StringName, border_token: StringName, border_width: int = BORDER_WIDTH, radius: int = RADIUS, shadow: bool = true, scope: StringName = &"") -> StyleBoxFlat:
+static func make_box(bg_token: StringName, border_token: StringName, border_width: int = BORDER_WIDTH, radius: int = RADIUS, shadow: bool = true, scope: StringName = &"", shadow_token: StringName = &"sombra") -> StyleBoxFlat:
 	var box: StyleBoxFlat = StyleBoxFlat.new()
 	box.bg_color = PaletteScript.opaque(_c(bg_token, scope))
 	box.border_color = PaletteScript.opaque(_c(border_token, scope))
@@ -32,7 +32,7 @@ static func make_box(bg_token: StringName, border_token: StringName, border_widt
 	box.set_corner_radius_all(radius)
 	if shadow:
 		box.shadow_size = 2
-		box.shadow_color = PaletteScript.opaque(_c(&"sombra", scope))
+		box.shadow_color = PaletteScript.opaque(_c(shadow_token, scope))
 		box.shadow_offset = Vector2(2, 2)
 	return box
 
@@ -81,20 +81,25 @@ static func modal_backdrop() -> StyleBoxFlat:
 	box.bg_color = PaletteScript.with_alpha(_c(&"text_dark"), 0.72)
 	return box
 
-static func _state_box(fill_token: StringName, border_token: StringName, state: StringName, draw_center: bool = true) -> StyleBoxFlat:
-	var border_width: int = 3 if state == &"focus" else (1 if state == &"disabled" else BORDER_WIDTH)
-	var box: StyleBoxFlat = make_box(fill_token, border_token, border_width, RADIUS, state == &"normal" or state == &"hover", &"word_search")
+static func _state_box(fill_token: StringName, border_token: StringName, state: StringName, draw_center: bool = true, shadow_token: StringName = &"sombra") -> StyleBoxFlat:
+	var border_width: int = 3 if state == &"focus" or state == &"hover" else (1 if state == &"disabled" else BORDER_WIDTH)
+	var box: StyleBoxFlat = make_box(fill_token, border_token, border_width, RADIUS, state == &"normal" or state == &"hover", &"word_search", shadow_token)
 	box.draw_center = draw_center and state != &"focus"
 	var shift: int = PRESS_SHIFT if state == &"pressed" else 0
 	box.content_margin_left = 14.0
 	box.content_margin_right = 14.0
 	box.content_margin_top = float(8 + shift)
 	box.content_margin_bottom = float(8 - shift)
-	box.set_meta(&"non_color_cue", StringName("border_width") if state == &"focus" else StringName("press_shift") if state == &"pressed" else StringName("flat") if state == &"disabled" else StringName("relief"))
+	if state == &"hover":
+		box.shadow_size = 3
+		box.shadow_offset = Vector2(3, 3)
+	var cue: StringName = StringName("border_width") if state == &"focus" else StringName("relief_shift") if state == &"hover" else StringName("press_shift") if state == &"pressed" else StringName("flat") if state == &"disabled" else StringName("relief")
+	box.set_meta(&"non_color_cue", cue)
 	return box
 
 static func _apply_button_role(theme: Theme, type_name: StringName, parent_name: StringName, tokens: Dictionary) -> void:
 	theme.set_type_variation(type_name, parent_name)
+	var shadow_token: StringName = tokens.get(&"shadow", &"sombra") as StringName
 	var states: Array[StringName] = [&"normal", &"hover", &"pressed", &"focus", &"disabled"]
 	for state: StringName in states:
 		var fill_key: StringName = StringName("fill_" + str(state))
@@ -107,7 +112,7 @@ static func _apply_button_role(theme: Theme, type_name: StringName, parent_name:
 			border_token = tokens[&"focus_border"] as StringName
 		if state == &"disabled" and tokens.has(&"disabled_border"):
 			border_token = tokens[&"disabled_border"] as StringName
-		var box: StyleBoxFlat = _state_box(fill_token, border_token, state)
+		var box: StyleBoxFlat = _state_box(fill_token, border_token, state, true, shadow_token)
 		theme.set_stylebox(state, type_name, box)
 		if state == &"pressed":
 			theme.set_stylebox(&"hover_pressed", type_name, box)
@@ -163,13 +168,13 @@ func _setup_buttons(theme: Theme, hud_font: Font) -> void:
 		&"fill_normal": &"ws_fondo", &"fill_hover": &"ws_crema_suave", &"fill_pressed": &"ws_crema",
 		&"fill_disabled": &"arena", &"border": &"ws_madera_borde",
 		&"text_normal": dark_ink, &"text_hover": dark_ink, &"text_pressed": dark_ink,
-		&"text_focus": light_ink, &"text_disabled": dark_ink, &"focus_border": &"text_light",
+		&"text_focus": dark_ink, &"text_disabled": dark_ink, &"focus_border": &"text_dark",
 	}
 	var primary: Dictionary = {
 		&"fill_normal": &"ws_acento", &"fill_hover": &"ws_crema", &"fill_pressed": &"ws_crema_suave",
 		&"fill_disabled": &"arena", &"border": &"ws_madera_borde",
 		&"text_normal": dark_ink, &"text_hover": dark_ink, &"text_pressed": dark_ink,
-		&"text_focus": light_ink, &"text_disabled": dark_ink, &"focus_border": &"text_light",
+		&"text_focus": dark_ink, &"text_disabled": dark_ink, &"focus_border": &"text_dark",
 	}
 	var danger: Dictionary = {
 		&"fill_normal": &"ws_tachado", &"fill_hover": &"ws_encontrado_borde", &"fill_pressed": &"ws_tachado",
@@ -183,12 +188,36 @@ func _setup_buttons(theme: Theme, hud_font: Font) -> void:
 		&"text_normal": dark_ink, &"text_hover": dark_ink, &"text_pressed": dark_ink,
 		&"text_focus": dark_ink, &"text_disabled": dark_ink, &"focus_border": &"tinta",
 	}
+	var submenu_back: Dictionary = {
+		&"fill_normal": &"ws_submenu_boton", &"fill_hover": &"ws_crema_suave", &"fill_pressed": &"ws_crema",
+		&"fill_disabled": &"arena", &"border": &"ws_madera_borde", &"disabled_border": &"tinta",
+		&"text_normal": dark_ink, &"text_hover": dark_ink, &"text_pressed": dark_ink,
+		&"text_focus": dark_ink, &"text_disabled": dark_ink, &"focus_border": &"text_dark",
+		&"shadow": &"ws_madera_sombra",
+	}
+	var submenu_card: Dictionary = {
+		&"fill_normal": &"ws_submenu_inactivo", &"fill_hover": &"ws_fondo", &"fill_pressed": &"ws_submenu_inactivo_banda",
+		&"fill_disabled": &"arena", &"border": &"ws_madera_sombra", &"disabled_border": &"tinta",
+		&"text_normal": dark_ink, &"text_hover": dark_ink, &"text_pressed": dark_ink,
+		&"text_focus": light_ink, &"text_disabled": dark_ink, &"focus_border": &"text_light",
+		&"shadow": &"ws_madera_sombra",
+	}
+	var submenu_card_selected: Dictionary = {
+		&"fill_normal": &"ws_submenu_activo", &"fill_hover": &"ws_submenu_activo_banda", &"fill_pressed": &"ws_submenu_activo_banda",
+		&"fill_disabled": &"arena", &"border": &"ws_madera_sombra", &"disabled_border": &"tinta",
+		&"text_normal": dark_ink, &"text_hover": dark_ink, &"text_pressed": dark_ink,
+		&"text_focus": dark_ink, &"text_disabled": dark_ink, &"focus_border": &"text_dark",
+		&"shadow": &"ws_madera_sombra",
+	}
 	theme.set_type_variation(&"PixelButton", &"Button")
 	_apply_button_role(theme, &"PixelButton", &"Button", secondary)
 	_apply_button_role(theme, &"PixelButtonPrimary", &"PixelButton", primary)
 	_apply_button_role(theme, &"PixelButtonDanger", &"PixelButton", danger)
 	_apply_button_role(theme, &"GameCard", &"PixelButton", card)
-	for type_name: StringName in [&"PixelButton", &"PixelButtonPrimary", &"PixelButtonDanger", &"GameCard"]:
+	_apply_button_role(theme, &"SubmenuBack", &"PixelButton", submenu_back)
+	_apply_button_role(theme, &"DifficultyCard", &"PixelButton", submenu_card)
+	_apply_button_role(theme, &"DifficultyCardSelected", &"PixelButton", submenu_card_selected)
+	for type_name: StringName in [&"PixelButton", &"PixelButtonPrimary", &"PixelButtonDanger", &"GameCard", &"SubmenuBack", &"DifficultyCard", &"DifficultyCardSelected"]:
 		theme.set_font(&"font", type_name, hud_font)
 		theme.set_font_size(&"font_size", type_name, 16)
 		theme.set_constant(&"outline_size", type_name, 0)
@@ -223,6 +252,15 @@ func _setup_labels(theme: Theme, ui_font: Font, bold_font: Font, display_font: F
 	_set_label(theme, &"SettingLabel", bold_font, 18, dark_ink, shadow, 0)
 	_set_label(theme, &"StatsValue", hud_font, 16, dark_ink, shadow, 0)
 	_set_label(theme, &"BannerLabel", hud_font, 14, dark_ink, shadow, 0)
+	_set_label(theme, &"SubmenuTitle", display_font, 20, _c(&"ws_submenu_titulo", &"word_search"), shadow, 0)
+	theme.set_color(&"font_shadow_color", &"SubmenuTitle", shadow)
+	theme.set_constant(&"shadow_offset_x", &"SubmenuTitle", 2)
+	theme.set_constant(&"shadow_offset_y", &"SubmenuTitle", 2)
+	_set_label(theme, &"SubmenuSubtitle", hud_font, 14, dark_ink, shadow, 0)
+	_set_label(theme, &"DifficultyCardTitle", display_font, 14, dark_ink, shadow, 0)
+	_set_label(theme, &"DifficultyBestTime", hud_font, 14, dark_ink, shadow, 0)
+	_set_label(theme, &"DifficultyBestTimeIdle", hud_font, 14, _c(&"ws_submenu_banda_texto", &"word_search"), shadow, 0)
+	_set_label(theme, &"SubmenuFooter", hud_font, 14, _c(&"ws_submenu_texto_claro", &"word_search"), shadow, 0)
 
 func _setup_panels(theme: Theme) -> void:
 	theme.set_stylebox(&"background", &"ProgressBar", _margins(make_box(&"ws_crema_suave", &"ws_madera_borde", 2, RADIUS, false), 0.0, 0.0, 0.0, 0.0))
@@ -248,6 +286,12 @@ func _setup_panels(theme: Theme) -> void:
 	theme.set_stylebox(&"panel", &"TransitionCurtain", wood_backdrop())
 	theme.set_type_variation(&"MetalPlate", &"PanelContainer")
 	theme.set_stylebox(&"panel", &"MetalPlate", metal_plate())
+	theme.set_type_variation(&"SubmenuBackdrop", &"Panel")
+	theme.set_stylebox(&"panel", &"SubmenuBackdrop", make_box(&"ws_submenu_fondo", &"ws_madera_sombra", 0, RADIUS, false, &"word_search", &"ws_madera_sombra"))
+	theme.set_type_variation(&"DifficultyBandSelected", &"PanelContainer")
+	theme.set_stylebox(&"panel", &"DifficultyBandSelected", _margins(make_box(&"ws_submenu_activo_banda", &"ws_submenu_activo_banda", 0, RADIUS, false, &"word_search"), 8.0, 2.0, 8.0, 2.0))
+	theme.set_type_variation(&"DifficultyBandIdle", &"PanelContainer")
+	theme.set_stylebox(&"panel", &"DifficultyBandIdle", _margins(make_box(&"ws_submenu_inactivo_banda", &"ws_submenu_inactivo_banda", 0, RADIUS, false, &"word_search"), 8.0, 2.0, 8.0, 2.0))
 
 func _setup_cells(theme: Theme, cell_font: Font) -> void:
 	theme.set_type_variation(&"PixelCell", &"Button")
