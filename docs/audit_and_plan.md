@@ -287,9 +287,10 @@ at ~2.13×; do not reinterpret proportions.
 
 - **Filter:** global `Nearest` (`rendering/textures/canvas_textures/default_texture_filter=0`)
   and explicit on every `CanvasItem`; no mipmaps where inapplicable;
-  `StyleBoxFlat.anti_aliasing = false`.
-- **Geometry:** hard 2 px borders, hard relief, offset shadow, radius 0
-  (documented exception: Pause button ≈4 px and card frame in references).
+  `anti_aliasing = false`.
+- **Geometry:** hard borders, hard relief, offset shadow, stepped pixel-grid
+  corners (integer grid-aligned stairs, 6 px/2 px on shared buttons/plaques, as
+  in the reference cards/buttons). Smooth or fractional curves are disallowed.
   Integer scaling for sprites/icons.
 - **Typography:** one `Theme` with `default_font`; role variations:
   `PressStart2P` (titles), `VCR_OSD_Mono` (HUD/counters/buttons),

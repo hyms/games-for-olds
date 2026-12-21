@@ -65,13 +65,13 @@
     {
       "id": "icon-set",
       "role": "iconos de navegación y acciones",
-      "path": "assets/icons/*.png",
-      "status": "generated",
-      "technical": { "dimensions": "32x32 png (16x16 de arte, escala x2 nearest)", "alpha": true, "frames": 1, "filtering": "nearest" },
-      "visual_locks": ["white-fill", "tinta-outline-1px", "palette"],
-      "required": ["star", "wand", "magnifier", "refresh", "lock", "pause", "menu", "restart", "back", "check", "exit"],
-      "source": { "kind": "generated-by-script", "url_or_tool": "tools/generate_icons.py", "creator": "proyecto", "created_at": "2026-10-27", "license": "project" },
-      "verification": { "native_scale_reviewed": true, "technical_checks_passed": true, "approved_by": "usuario (pendiente de revisión en editor)" }
+      "path": "assets/icons/pixelarticons/*.png",
+      "status": "ready",
+      "technical": { "dimensions": "24x24 png", "alpha": true, "frames": 1, "filtering": "nearest", "mipmaps": false },
+      "visual_locks": ["monochrome-white", "hard-alpha", "palette-tint"],
+      "required": ["trophy", "lock", "chevron-left", "settings-cog", "audio-waveform", "music", "lightbulb", "pause", "reload", "chart", "check", "close", "search", "star", "magic-edit", "menu", "logout"],
+      "source": { "kind": "downloaded", "url_or_tool": "https://pixelarticons.com/", "creator": "Gerrit Halfmann", "license": "MIT", "attribution": "assets/icons/CREDITS.md" },
+      "verification": { "native_scale_reviewed": true, "technical_checks_passed": true, "approved_by": "SubmenuAudit.gd + icon audit" }
     },
     {
       "id": "font-titles",

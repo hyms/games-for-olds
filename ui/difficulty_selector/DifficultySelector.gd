@@ -7,26 +7,13 @@ signal difficulty_selected(level_id: String)
 const PaletteScript = preload("res://autoloads/Palette.gd")
 const PixelButtonScene: PackedScene = preload("res://scenes/ui/components/PixelButton.tscn")
 const GAME_HOST_SCENE: String = "res://scenes/game/GameHost.tscn"
+const TROPHY_TEXTURE: Texture2D = preload("res://assets/icons/pixelarticons/trophy.png")
 const CARD_SIZE: Vector2 = Vector2(280, 74)
 const LEVELS: Array[Dictionary] = [
 	{"id": "facil", "name": "Fácil"},
 	{"id": "medio", "name": "Medio"},
 	{"id": "dificil", "name": "Difícil"},
 	{"id": "maestro", "name": "Experto"},
-]
-const TROPHY_PATTERN: Array[String] = [
-	"....dddd....",
-	"...dghggd...",
-	".dd.dggd.dd.",
-	".dd.dggd.dd.",
-	"..d.dggd.d..",
-	"...dggggd...",
-	"....dggd....",
-	".....dd.....",
-	"....dggd....",
-	"...dggggd...",
-	"..dddddddd..",
-	"............",
 ]
 
 @onready var btn_back: Button = %BtnBack
@@ -45,7 +32,8 @@ func _ready() -> void:
 	if btn_back != null and not btn_back.pressed.is_connected(_on_back_pressed):
 		btn_back.pressed.connect(_on_back_pressed)
 	if trophy_rect != null:
-		trophy_rect.texture = _make_trophy_texture()
+		trophy_rect.texture = TROPHY_TEXTURE
+		trophy_rect.modulate = PaletteScript.color_of(&"amarillo")
 	_load_best_times()
 	_build_levels()
 	_update_footer()
@@ -165,29 +153,6 @@ func _create_card(level: Dictionary) -> Button:
 	time_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	band.add_child(time_label)
 	return button
-
-
-func _make_trophy_texture() -> ImageTexture:
-	var logical_size: int = 12
-	var scale: int = 2
-	var image: Image = Image.create(logical_size * scale, logical_size * scale, false, Image.FORMAT_RGBA8)
-	image.fill(PaletteScript.transparent())
-	var colors: Dictionary = {
-		"d": PaletteScript.color_of(&"ws_madera_sombra", &"word_search"),
-		"g": PaletteScript.color_of(&"amarillo"),
-		"h": PaletteScript.color_of(&"ws_crema_suave", &"word_search"),
-	}
-	for row: int in range(TROPHY_PATTERN.size()):
-		var line: String = TROPHY_PATTERN[row]
-		for col: int in range(line.length()):
-			var key: String = line.substr(col, 1)
-			if not colors.has(key):
-				continue
-			var color: Color = colors[key] as Color
-			for dy: int in range(scale):
-				for dx: int in range(scale):
-					image.set_pixel(col * scale + dx, row * scale + dy, color)
-	return ImageTexture.create_from_image(image)
 
 
 func _on_level_pressed(level_id: String) -> void:

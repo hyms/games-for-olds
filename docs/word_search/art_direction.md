@@ -78,7 +78,8 @@ or `Color(...)` literal is allowed outside `Palette.gd`.
 ## 3. Board, Cells and Input Feedback
 
 - **Board panel:** `style_factory.board_frame()` on `BoardFrame` — `WS-Fondo`
-  interior, 3 px `WS-MaderaBorde`, dashed-free hard edges, radius 0.
+  interior, 3 px `WS-MaderaBorde`, dashed-free hard edges, stepped pixel-grid
+  corners (integer grid-aligned stairs, no smooth or fractional curve).
 - **Layout:** grid fits available `WordSearchBoard` area; cell size is
   floored from min(fit width, fit height) with 4 px inner padding. Gap adapts:
   6 px (≤8×8), 4 px (≤10×10), 3 px (≤12×12), 2 px (15×15). Grid is centered.

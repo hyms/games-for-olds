@@ -28,8 +28,10 @@
 ## 2. Global Screen and Pixel-Art Rules
 
 - **Sharp rendering:** `Texture Filter = Nearest`; no anti-aliasing; no mipmaps
-  where inapplicable. `StyleBoxFlat.anti_aliasing = false`, `corner_radius = 0`
-  except documented local exceptions.
+  where inapplicable. `anti_aliasing = false`; corners follow the pixel grid
+  with integer stepped pixel-grid corners (`6 px` stair, `2 px` steps on shared
+  buttons/plaques) and no smooth or fractional curves. A forced square-only
+  rule is retired. Reference cards/buttons use stepped pixel-grid corners.
 - **Hard retro geometry:** integer borders (2 px standard, 3 px focus/hint),
   hard offset shadows, solid fills in active/found states (no translucent
   "ghost" modulations).
@@ -128,7 +130,7 @@ Reusable scenes live in `res://scenes/ui/components/`; scripts live in
 
 | Component | Purpose | Visual guide |
 |---|---|---|
-| `PixelButton.tscn` (`PixelButton`) | Single action button with roles (`primary`, `secondary`, `danger`, `card`) | ≥ 56×56 px, normal/hover/pressed/focus/disabled states, focus ring 3 px, pressed shift 2 px |
+| `PixelButton.tscn` (`PixelButton`) | Single action button with roles (`primary`, `secondary`, `danger`, `card`) | ≥ 56×56 px, normal/hover/pressed/focus/disabled states, unified 3-color `PixelFrame` (fill + dark border/hard shadow + light highlight), stepped 6 px/2 px corners, focus ring 3 px, pressed shift 2 px, shadow offset 3 px (hover 4 px) |
 | `TopHud.tscn` (`TopHud`) | Minigame header: Back, title, Pause, subtitle, timer/counter badge | Compose title/badge tokens; emits `back_pressed`, `pause_pressed`; supports hiding counters/pause |
 | `ResultModal.tscn` (`ResultModal`) | Pause, victory and defeat modal | Backdrop + card, `setup(mode, data)`, emits `action_selected(id)`, processes while paused for pause variant |
 | Panels/plates (`WarmCard`, `WarmTitlePlate`, `WarmBadge`, `MetalPlate`, `WoodBackdrop`) | Cards, title plates, badges, backdrops | Built in `style_factory.gd`; no scene color literals |

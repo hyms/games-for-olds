@@ -4,8 +4,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/components/TopHud.tscn" id="2_hud"]
 [ext_resource type="Script" path="res://minigames/word_search/WordSearchBoard.gd" id="3_board"]
 [ext_resource type="PackedScene" path="res://scenes/ui/components/PixelButton.tscn" id="4_button"]
-[ext_resource type="Texture2D" path="res://assets/icons/wand.png" id="5_wand"]
-[ext_resource type="Texture2D" path="res://assets/icons/refresh.png" id="6_refresh"]
+[ext_resource type="Texture2D" path="res://assets/icons/pixelarticons/lightbulb.png" id="5_lightbulb"]
+[ext_resource type="Texture2D" path="res://assets/icons/pixelarticons/reload.png" id="6_reload"]
 
 [node name="WordSearchMain" type="Control"]
 layout_mode = 3
@@ -88,7 +88,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 custom_minimum_size = Vector2(56, 56)
-icon = ExtResource("5_wand")
+icon = ExtResource("5_lightbulb")
 text = "Pista (3)"
 
 [node name="BtnReset" parent="Margin/VBox/Controls/HintRow" instance=ExtResource("4_button")]
@@ -97,7 +97,7 @@ layout_mode = 2
 size_flags_horizontal = 0
 custom_minimum_size = Vector2(56, 56)
 tooltip_text = "Reiniciar partida"
-icon = ExtResource("6_refresh")
+icon = ExtResource("6_reload")
 expand_icon = false
 icon_alignment = 1
 text = ""

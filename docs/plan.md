@@ -176,7 +176,7 @@ Phase 9       Quality, performance and non-.NET export
 - [x] Visual reference analyzed; palette/geometry/contrast extracted.
 - [x] `docs/art_direction.md` and `assets/asset-manifest.json`.
 - [x] Fonts installed: PressStart2P, VCR OSD Mono, PixelOperator, Atkinson Hyperlegible.
-- [x] Icon set generated: `tools/generate_icons.py` → `assets/icons/*.png`.
+- [x] Icon set migrated to `assets/icons/pixelarticons/*.png` (MIT, see `assets/icons/CREDITS.md`).
 - [x] Palette `autoloads/Palette.gd` + `style_factory.gd` + shared Theme variations.
 - [x] Zero color literals outside `Palette.gd`; contrast checks automated.
 - [x] Navigation buttons ≥ 56×56 logical; non-color cell states.

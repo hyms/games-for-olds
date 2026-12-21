@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://core/ui/top_hud.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/ui/components/PixelButton.tscn" id="2_button"]
-[ext_resource type="Texture2D" path="res://assets/icons/back.png" id="3_back"]
-[ext_resource type="Texture2D" path="res://assets/icons/pause.png" id="4_pause"]
+[ext_resource type="Texture2D" path="res://assets/icons/pixelarticons/chevron-left.png" id="3_chevron_left"]
+[ext_resource type="Texture2D" path="res://assets/icons/pixelarticons/pause.png" id="4_pause"]
 
 [node name="TopHud" type="PanelContainer"]
 size_flags_horizontal = 3
@@ -26,7 +26,7 @@ size_flags_horizontal = 0
 size_flags_vertical = 4
 custom_minimum_size = Vector2(56, 56)
 tooltip_text = "Atrás"
-icon = ExtResource("3_back")
+icon = ExtResource("3_chevron_left")
 expand_icon = false
 icon_alignment = 1
 text = ""

@@ -31,10 +31,13 @@ and minigame-specific save files.
   additive warm wood/cream/coral `WS-*` scope documented in
   [`art_direction.md`](art_direction.md) §2.2. Cold global surfaces (`Placa`,
   `HeaderBannerColor`, `Turquesa`) are not used inside Word Search.
-- `core/theme/style_factory.gd` builds all `StyleBoxFlat` and the single
-  runtime `Theme`; scenes use theme type variations only.
+- `core/theme/style_factory.gd` builds all `StyleBoxFlat`, the shared 3-color
+  `PixelFrame` used by buttons/plaques, and the single runtime `Theme`; scenes
+  use theme type variations only.
 - Geometry: sharp pixel rendering (`Nearest` filter), hard borders, no
-  anti-aliasing, corner radius `0`. Selected/found states are solid (alpha 1.0)
+  anti-aliasing, stepped pixel-grid corners (integer grid-aligned stairs; no
+  smooth or fractional curves).
+  Selected/found states are solid (alpha 1.0)
   and always add a border-width or shape cue, never color alone.
 - Shared components: `TopHud` (`SOPA DE LETRAS`, difficulty/level, timer,
   `X/Y Palabras`, Back/Pause), `PixelButton` (≥ 56×56 targets) and

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://ui/difficulty_selector/DifficultySelector.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/ui/components/PixelButton.tscn" id="2_button"]
-[ext_resource type="Texture2D" path="res://assets/icons/back.png" id="3_back"]
+[ext_resource type="Texture2D" path="res://assets/icons/pixelarticons/chevron-left.png" id="3_chevron_left"]
 
 [node name="DifficultySelector" type="Control"]
 layout_mode = 3
@@ -44,7 +44,7 @@ size_flags_vertical = 4
 theme_type_variation = &"SubmenuBack"
 button_role = &"SubmenuBack"
 tooltip_text = "Atrás"
-icon = ExtResource("3_back")
+icon = ExtResource("3_chevron_left")
 expand_icon = false
 icon_alignment = 0
 text = "Atrás"
