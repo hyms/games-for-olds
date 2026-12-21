@@ -111,22 +111,47 @@ or `Color(...)` literal is allowed outside `Palette.gd`.
 
 ## 4. HUD, Footer and Controls
 
-- **TopHud** (`TopHud.tscn`, theme variation `TopHud` with `word_search`
-  scope): title `SOPA DE LETRAS` (`PressStart2P` 14 px), subtitle
-  `NIVEL N` + difficulty (`VCR_OSD_Mono` 14 px), timer `MM:SS` and counter
-  `X/Y Palabras` (`VCR_OSD_Mono` 16 px), Back/Pause `PixelButton` controls
-  ≥ 56×56 px. Title panel uses `WS-Crema` band with `WS-CremaBorde` border.
+- **TopHud** (`TopHud.tscn`, variations `TopHud` empty root, `HudTitleBand`,
+  `TopHudCard`, `HudSubtitleBand`, `HudTimerBox`, `HudActionButton` with
+  `word_search` scope): detached single-line `SOPA DE LETRAS` in borderless
+  parchment `HudTitleBand` `PixelFrame` (`WS-CremaSuave`, stepped 6/2,
+  `anti_aliasing=false`), blue-slate `tinta` ink `#4E6077` (5.57:1 on
+  parchment), PressStart2P `FontVariation` embolden 1.0, 16/18/20 px display
+  cap, 16 px `TitleMargin` side margins, 8 px gap above the framed
+  `HeaderCard` warm `PixelFrame` (`WS-CremaSuave`, 2 px `WS-MaderaBorde` +
+  hard shadow, `WS-Crema` highlight, stepped 6/2). Bold subtitle
+  `FÁCIL · NIVEL 1` (`VCR` `FontVariation` embolden 0.9, 20/24/28 px) in
+  `HudSubtitleBand` (`WS-Crema`, 2 px dark border, `WS-CremaSuave`
+  highlight). Back/Pause are icon-only 56×56 `HudActionButton` `PixelFrame`
+  controls with centered 24×24 `pixelarticons`, no visible text, Spanish
+  accessible names/descriptions (`Atrás`, `Pausa`) and tooltips.
+  `HudTimerBox` is a borderless white `PixelFrame` (`fondo` fill, 0 px
+  border/highlight, no shadow, stepped 6/2, 8 px side / 3 px vertical content
+  margins) between the icon buttons. It holds inline bold `TIEMPO`
+  (14/16/18 px) + `MM:SS` (20/24/28 px) and single-line `0/5 Palabras` below
+  in `HudCounter` at 80% scale (16/19/22 px); 4 px gaps keep the white
+  background isolated from subtitle and Back/Pause.
 - **Board frame:** `BoardFrame` `PanelContainer` uses
   `style_factory.board_frame()` (wood interior, 3 px dark border).
 - **Footer words panel:** `WordsPanel` uses `style_factory.word_panel()` —
   `WS-CremaSuave` fill, 3 px `WS-MaderaBorde`, hard offset shadow; wrapped
   `RichTextLabel` in `PixelOperator` lists pending words then found words with
   strikethrough colored `WS-Tachado`. Separator is `" | "`; all copy Spanish.
-- **Action row:** `Pista (N)` / `Sin pistas` (disabled at 0), `Reiniciar`,
-  `−`, `+` — all `PixelButton`-based with warm states:
+- **Action row:** `Pista (N)` / `Sin pistas` (24×24 icon, disabled at 0),
+  `Reiniciar` (visible Spanish label; confirmation when progress exists), and
+  `−` / `+` (56×56) around a `HudMetricBadge` zoom readout `Zoom: N%`
+  (20/24/28 px) — all `PixelButton`/`PixelFrame` based with warm states:
   - Normal: `WS-Fondo` fill, `WS-MaderaBorde` border, `text_dark` label.
   - Hover/pressed: `WS-CremaSuave`/`WS-Crema` fills with press shift.
   - Focus: 3 px `text_light` ring; disabled: flat `arena` fill.
+  - Zoom buttons disable at `100%` (out) and `250%` (in) and update Spanish
+    tooltips/accessible descriptions; the readout announces changes.
+- **Action confirmations:** Back/Reset with progress open a warm `ConfirmCard`
+  `PixelFrame` overlay (`WS-CremaSuave`, 3 px `WS-MaderaBorde`, `WS-Crema`
+  highlight, stepped 6/2, hard dark shadow) with Spanish title/message, ≥ 56 px
+  actions, and default focus on `Cancelar` / `Continuar`; Escape/Android back
+  cancels. Timer and board input stop while the confirmation is open. Pause
+  remains owned by `GameHost`.
 - **Modals** (`ResultModal.tscn`): backdrop `text_dark` at 72% alpha;
   card `WS-CremaSuave` + 3 px `WS-MaderaBorde` + hard shadow; title
   `PressStart2P` 16 px, message `AtkinsonHyperlegible` 18 px, metric
@@ -162,7 +187,7 @@ apply node-level overrides where documented:
 | `build_theme(theme_id, "word_search")` / `ThemeManager` | `word_search` | Single runtime theme; all controls inherit |
 | `board_frame()` | `word_search` | Wood board interior + 3 px dark border |
 | `word_panel()` | `word_search` | Cream footer panel + hard shadow |
-| `title_panel(&"word_search")` | `word_search` | TopHud panel with cream band |
+| `empty_box()`, `hud_title_band()`, `title_panel(&"word_search")`, `subtitle_panel(&"word_search")`, `hud_metric_badge()` | `word_search` | Transparent HUD root/timer box, borderless title band, framed `HeaderCard` and subtitle/metrics `PixelFrame` panels (stepped 6/2, `anti_aliasing=false`) |
 | `WarmCard`, `WarmTitlePlate`, `WarmBadge`, `MetalPlate`, `WoodBackdrop` | `word_search`/global | Shared plates, badges and backdrops |
 | `PixelButton`, `PixelButtonPrimary`, `PixelButtonDanger`, `GameCard` | `word_search` | Warm button roles/states |
 | `TopHud`, `ResultModal`, `TransitionCurtain`, `BootProgress` | runtime theme | Shared component variations |

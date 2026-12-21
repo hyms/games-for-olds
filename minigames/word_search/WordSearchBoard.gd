@@ -5,6 +5,7 @@ extends Control
 signal word_selected(start: Vector2i, end: Vector2i)
 
 const PaletteScript = preload("res://autoloads/Palette.gd")
+const StyleFactoryScript = preload("res://core/theme/style_factory.gd")
 const DragSelectionScript = preload("res://minigames/word_search/DragSelection.gd")
 const WordPathScript = preload("res://minigames/word_search/WordPath.gd")
 const GenerationResultScript = preload("res://minigames/word_search/GenerationResult.gd")
@@ -20,7 +21,7 @@ const ZOOM_STEP: float = 0.25
 const INVALID_FLASH_SECONDS: float = 0.5
 const HINT_FLASH_SECONDS: float = 3.0
 const MIN_CELL_FONT: int = 10
-const MAX_CELL_FONT: int = 26
+const MAX_CELL_FONT: int = 30
 
 var rows: int = 0
 var columns: int = 0
@@ -44,7 +45,17 @@ var _cell_font: Font = null
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_NONE
-	_cell_font = load("res://assets/fonts/PixelOperator.ttf") as Font
+	var base_font: FontFile = load("res://assets/fonts/PixelOperator.ttf") as FontFile
+	if base_font != null:
+		var crisp_font: FontFile = base_font.duplicate() as FontFile
+		if crisp_font != null:
+			crisp_font.antialiasing = TextServer.FONT_ANTIALIASING_NONE
+			var bold_font: FontVariation = FontVariation.new()
+			bold_font.base_font = crisp_font
+			bold_font.variation_embolden = 0.65
+			_cell_font = bold_font
+		else:
+			_cell_font = base_font
 	set_process(true)
 	resized.connect(_on_resized)
 
@@ -98,15 +109,15 @@ func _compute_layout() -> void:
 		return
 	var grid_size: int = maxi(rows, columns)
 	if grid_size <= 8:
-		gap = 6.0
-	elif grid_size <= 10:
 		gap = 4.0
-	elif grid_size <= 12:
+	elif grid_size <= 10:
 		gap = 3.0
-	else:
+	elif grid_size <= 12:
 		gap = 2.0
-	var available_w: float = maxf(1.0, size.x - 4.0)
-	var available_h: float = maxf(1.0, size.y - 4.0)
+	else:
+		gap = 1.0
+	var available_w: float = maxf(1.0, size.x - 2.0)
+	var available_h: float = maxf(1.0, size.y - 2.0)
 	var fit_w: float = (available_w - gap * float(columns - 1)) / float(columns)
 	var fit_h: float = (available_h - gap * float(rows - 1)) / float(rows)
 	cell_size = floorf(maxf(1.0, minf(fit_w, fit_h)))
@@ -325,19 +336,53 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 
 
+func _tile_band_inset(distance: int, radius: int) -> int:
+	if radius <= 0 or distance >= radius:
+		return 0
+	return maxi(radius - (distance / StyleFactoryScript.CELL_CORNER_STEP) * StyleFactoryScript.CELL_CORNER_STEP, 0)
+
+
+func _tile_row_inset(row: int, height: int, radius: int) -> int:
+	return maxi(_tile_band_inset(row, radius), _tile_band_inset(height - 1 - row, radius))
+
+
+func _draw_tile(rect: Rect2, fill: Color, lip: Color, lip_width: int) -> void:
+	# Flat pixel tile with a crisp stepped bottom/right lip: two solid layers,
+	# no shadow blur, bevel, gradient or anti-aliasing.
+	var x: int = int(round(rect.position.x))
+	var y: int = int(round(rect.position.y))
+	var width: int = int(round(rect.size.x))
+	var height: int = int(round(rect.size.y))
+	if width <= 0 or height <= 0:
+		return
+	var radius: int = StyleFactoryScript.cell_corner_radius(width, height)
+	if lip_width > 0:
+		var lx: int = x + lip_width
+		var ly: int = y + lip_width
+		for row: int in range(height):
+			var inset: int = _tile_row_inset(row, height, radius)
+			var row_width: int = width - inset * 2
+			if row_width > 0:
+				draw_rect(Rect2(float(lx + inset), float(ly + row), float(row_width), 1.0), lip, true)
+	for row: int in range(height):
+		var inset: int = _tile_row_inset(row, height, radius)
+		var row_width: int = width - inset * 2
+		if row_width > 0:
+			draw_rect(Rect2(float(x + inset), float(y + row), float(row_width), 1.0), fill, true)
+
+
 func _draw() -> void:
 	if _result == null or cell_size <= 0.0:
 		return
 	var dark: Color = PaletteScript.color_of(&"text_dark")
 	var idle_fill: Color = PaletteScript.color_of(&"ws_celda")
-	var idle_border: Color = PaletteScript.color_of(&"ws_fondo")
 	var selected_fill: Color = PaletteScript.color_of(&"celda_seleccion")
-	var selected_border: Color = PaletteScript.color_of(&"trazo")
 	var found_fill: Color = PaletteScript.color_of(&"ws_acento")
-	var found_border: Color = PaletteScript.color_of(&"ws_encontrado_borde")
-	var hint_border: Color = PaletteScript.color_of(&"pista_acento")
+	var hint_fill: Color = PaletteScript.color_of(&"pista_acento")
+	var invalid_fill: Color = PaletteScript.color_of(&"ws_celda_aviso")
 	var step: float = cell_size + gap
-	var font_size: int = clampi(int(roundf(cell_size * 0.62)), MIN_CELL_FONT, MAX_CELL_FONT)
+	var lip_width: int = clampi(int(gap) - 1, 1, 2)
+	var font_size: int = clampi(int(roundf(cell_size * 0.82)), MIN_CELL_FONT, MAX_CELL_FONT)
 	for y: int in range(rows):
 		for x: int in range(columns):
 			var coord: Vector2i = Vector2i(x, y)
@@ -345,22 +390,21 @@ func _draw() -> void:
 			var rect: Rect2 = Rect2(pos, Vector2(cell_size, cell_size))
 			var state: String = get_cell_state(coord)
 			var fill: Color = idle_fill
-			var border: Color = idle_border
-			var border_width: int = 1
+			var lip_state: StringName = &"normal"
 			if state == STATE_FOUND:
 				fill = found_fill
-				border = found_border
-				border_width = 2
+				lip_state = &"found"
+			elif state == STATE_HINT:
+				fill = hint_fill
+				lip_state = &"hint"
 			elif state == STATE_SELECTED:
 				fill = selected_fill
-				border = selected_border
-				border_width = 2
-			elif state == STATE_HINT:
-				fill = idle_fill
-				border = hint_border
-				border_width = 3
-			draw_rect(rect, fill, true)
-			draw_rect(rect, border, false, float(border_width))
+				lip_state = &"selected"
+			if _invalid_cells.has(coord) and state != STATE_FOUND and state != STATE_HINT:
+				fill = invalid_fill
+				lip_state = &"invalid"
+			var lip: Color = PaletteScript.color_of(StyleFactoryScript.cell_lip_token(lip_state), &"word_search")
+			_draw_tile(rect, fill, lip, lip_width)
 			if _cell_font != null:
 				var letter: String = _result.get_letter(coord)
 				var text_size: Vector2 = _cell_font.get_string_size(letter, HORIZONTAL_ALIGNMENT_CENTER, -1, font_size)

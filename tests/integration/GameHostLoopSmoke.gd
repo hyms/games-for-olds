@@ -127,14 +127,28 @@ func _run_cycle(cycle: int) -> void:
 		game = host.get("minigame") as Node
 		modal = host.get("result_modal") as Control
 
-	# Hints: exactly 3 available and decrement with 3 s highlight.
+	# Hints: exactly 3 available in pause modal and decrement with 3 s highlight.
 	_check(int(game.call("get_hints_remaining")) == 3, "cycle %d starts with 3 hints" % cycle)
-	var hint_button: Button = game.find_child("BtnHint", true, false) as Button
-	hint_button.emit_signal("pressed")
+	_check(game.find_child("BtnHint", true, false) == null, "cycle %d hint moved out of footer" % cycle)
+	_check(game.find_child("BtnReset", true, false) == null, "cycle %d reset moved out of footer" % cycle)
+	await _press_pause(host, game)
+	var hint_button: Button = modal.find_child("Action_hint", true, false) as Button
+	_check(hint_button != null and hint_button.text == "Pista (3)", "cycle %d pause modal hint Spanish" % cycle)
+	if hint_button != null:
+		hint_button.emit_signal("pressed")
+	else:
+		modal.emit_signal("action_selected", "hint")
+	await process_frame
+	await process_frame
+	_check(not paused, "cycle %d hint action resumes game" % cycle)
 	_check(int(game.call("get_hints_remaining")) == 2, "cycle %d hint decremented" % cycle)
 	var board: Node = game.find_child("Board", true, false) as Node
 	_check(board != null and float(board.call("get_hint_remaining_time")) > 2.9, "cycle %d hint flash ~3s" % cycle)
-	_check(hint_button.text == "Pista (2)", "cycle %d hint label Spanish" % cycle)
+	await _press_pause(host, game)
+	var hint_button_after: Button = modal.find_child("Action_hint", true, false) as Button
+	_check(hint_button_after != null and hint_button_after.text == "Pista (2)", "cycle %d pause modal hint updates Spanish" % cycle)
+	await _press_modal_action(modal, "resume")
+	await process_frame
 
 	# Drag first word through the real board selection path.
 	var result: Variant = game.get("result")

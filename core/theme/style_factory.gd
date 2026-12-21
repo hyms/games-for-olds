@@ -15,6 +15,8 @@ const CORNER_STEP: int = 2
 const HIGHLIGHT_WIDTH: int = 2
 const PRESS_SHIFT: int = 2
 const CORNER_DETAIL: int = 2
+const CELL_CORNER_RADIUS: int = 5
+const CELL_CORNER_STEP: int = 2
 const MIN_TOUCH: int = 56
 
 ## Cohesive three-color pixel button/plaque box: fill + dark outline/hard
@@ -229,46 +231,168 @@ static func make_box(bg_token: StringName, border_token: StringName, border_widt
 		box.shadow_offset = Vector2(2, 2)
 	return box
 
-static func menu_action_plate() -> PixelFrame:
+static func empty_box() -> StyleBoxEmpty:
+	return StyleBoxEmpty.new()
+
+static func _pixel_panel_frame(
+	fill_token: StringName,
+	border_token: StringName,
+	highlight_token: StringName,
+	border_width: int,
+	highlight_width: int,
+	margin_h: float,
+	margin_v: float,
+	shadow_offset: Vector2,
+	scope: StringName
+) -> PixelFrame:
 	var box: PixelFrame = PixelFrame.new()
-	box.bg_color = PaletteScript.opaque(_c(&"ws_crema_borde", &"word_search"))
-	box.border_color = PaletteScript.opaque(_c(&"ws_madera_borde", &"word_search"))
-	box.highlight_color = PaletteScript.opaque(_c(BUTTON_HIGHLIGHT_TOKEN, &"word_search"))
+	box.bg_color = PaletteScript.opaque(_c(fill_token, scope))
+	box.border_color = PaletteScript.opaque(_c(border_token, scope))
+	box.highlight_color = PaletteScript.opaque(_c(highlight_token, scope))
 	box.shadow_color = box.border_color
 	box.anti_aliasing = false
 	box.corner_detail = CORNER_DETAIL
 	box.corner_step = CORNER_STEP
 	box.set_corner_radius_all(CORNER_RADIUS)
-	box.set_border_width_all(BORDER_WIDTH)
-	box.highlight_width = HIGHLIGHT_WIDTH
+	box.set_border_width_all(border_width)
+	box.highlight_width = highlight_width
 	box.shadow_size = HARD_SHADOW_SIZE
-	box.shadow_offset = HARD_SHADOW_OFFSET
+	box.shadow_offset = shadow_offset
 	box.shadow_enabled = true
 	box.draw_center = true
-	box.content_margin_left = 12.0
-	box.content_margin_top = 3.0
-	box.content_margin_right = 12.0
-	box.content_margin_bottom = 3.0
+	box.content_margin_left = margin_h
+	box.content_margin_top = margin_v
+	box.content_margin_right = margin_h
+	box.content_margin_bottom = margin_v
 	return box
+
+static func menu_action_plate() -> PixelFrame:
+	return _pixel_panel_frame(
+		&"ws_crema_borde",
+		&"ws_madera_borde",
+		BUTTON_HIGHLIGHT_TOKEN,
+		BORDER_WIDTH,
+		HIGHLIGHT_WIDTH,
+		12.0,
+		3.0,
+		HARD_SHADOW_OFFSET,
+		&"word_search"
+	)
 
 static func plate(scope: StringName = &"word_search") -> StyleBoxFlat:
 	return _margins(make_box(&"crema_suave", &"madera_borde", 2, RADIUS, true, scope), 12.0, 4.0, 12.0, 4.0)
 
-static func title_panel(scope: StringName = &"") -> StyleBoxFlat:
-	var box: StyleBoxFlat = make_box(&"placa_header", &"borde", 2, RADIUS, false, scope)
-	box.border_width_top = 1
-	box.shadow_size = 2
-	box.shadow_color = PaletteScript.opaque(_c(&"tinta", scope))
-	box.shadow_offset = Vector2(2, 2)
-	return _margins(box, 16.0, 10.0, 16.0, 10.0)
+static func title_panel(scope: StringName = &"") -> PixelFrame:
+	return _pixel_panel_frame(
+		&"ws_crema_suave",
+		&"ws_madera_borde",
+		&"ws_crema",
+		2,
+		2,
+		4.0,
+		7.0,
+		Vector2(2, 2),
+		scope
+	)
 
-static func subtitle_panel(scope: StringName = &"") -> StyleBoxFlat:
-	var box: StyleBoxFlat = make_box(&"cream_yellow", &"ws_crema_borde", 2, RADIUS, false, scope)
-	box.corner_detail = 1
-	return _margins(box, 18.0, 2.0, 18.0, 2.0)
+static func hud_title_band() -> PixelFrame:
+	var box: PixelFrame = PixelFrame.new()
+	box.bg_color = PaletteScript.opaque(_c(&"ws_crema_suave", &"word_search"))
+	box.border_color = box.bg_color
+	box.highlight_color = box.bg_color
+	box.shadow_color = box.bg_color
+	box.anti_aliasing = false
+	box.corner_detail = CORNER_DETAIL
+	box.corner_step = CORNER_STEP
+	box.set_corner_radius_all(CORNER_RADIUS)
+	box.set_border_width_all(0)
+	box.highlight_width = 0
+	box.shadow_size = 0
+	box.shadow_offset = Vector2.ZERO
+	box.shadow_enabled = false
+	box.draw_center = true
+	box.content_margin_left = 4.0
+	box.content_margin_top = 6.0
+	box.content_margin_right = 4.0
+	box.content_margin_bottom = 4.0
+	return box
 
-static func board_frame() -> StyleBoxFlat:
-	return _margins(make_box(&"ws_fondo", &"ws_madera_borde", 3, RADIUS, false), 10.0, 10.0, 10.0, 10.0)
+static func hud_timer_box() -> PixelFrame:
+	var box: PixelFrame = PixelFrame.new()
+	box.bg_color = PaletteScript.opaque(_c(&"fondo"))
+	box.border_color = box.bg_color
+	box.highlight_color = box.bg_color
+	box.shadow_color = box.bg_color
+	box.anti_aliasing = false
+	box.corner_detail = CORNER_DETAIL
+	box.corner_step = CORNER_STEP
+	box.set_corner_radius_all(CORNER_RADIUS)
+	box.set_border_width_all(0)
+	box.highlight_width = 0
+	box.shadow_size = 0
+	box.shadow_offset = Vector2.ZERO
+	box.shadow_enabled = false
+	box.draw_center = true
+	box.content_margin_left = 8.0
+	box.content_margin_top = 3.0
+	box.content_margin_right = 8.0
+	box.content_margin_bottom = 3.0
+	return box
+
+static func subtitle_panel(scope: StringName = &"") -> PixelFrame:
+	return _pixel_panel_frame(
+		&"ws_crema",
+		&"ws_madera_borde",
+		&"ws_crema_suave",
+		2,
+		1,
+		8.0,
+		4.0,
+		Vector2(2, 2),
+		scope
+	)
+
+static func hud_metric_badge() -> PixelFrame:
+	return _pixel_panel_frame(
+		&"ws_crema",
+		&"ws_madera_borde",
+		&"ws_crema_suave",
+		2,
+		1,
+		4.0,
+		2.0,
+		Vector2(2, 2),
+		&"word_search"
+	)
+
+static func confirm_card() -> PixelFrame:
+	return _pixel_panel_frame(
+		&"ws_crema_suave",
+		&"ws_madera_borde",
+		&"ws_crema",
+		3,
+		2,
+		16.0,
+		14.0,
+		HARD_SHADOW_OFFSET,
+		&"word_search"
+	)
+
+static func board_frame() -> PixelFrame:
+	var box: PixelFrame = _pixel_panel_frame(
+		&"ws_fondo",
+		&"ws_madera_borde",
+		&"ws_fondo",
+		BORDER_WIDTH,
+		0,
+		6.0,
+		6.0,
+		Vector2.ZERO,
+		&"word_search"
+	)
+	box.shadow_enabled = false
+	box.shadow_size = 0
+	return box
 
 static func word_panel() -> StyleBoxFlat:
 	return _margins(make_box(&"ws_crema_suave", &"ws_madera_borde", 3, RADIUS, true), 16.0, 12.0, 16.0, 12.0)
@@ -446,10 +570,19 @@ func _setup_buttons(theme: Theme, hud_font: Font) -> void:
 	_apply_button_role(theme, &"SubmenuBack", &"PixelButton", submenu_back)
 	_apply_button_role(theme, &"DifficultyCard", &"PixelButton", submenu_card)
 	_apply_button_role(theme, &"DifficultyCardSelected", &"PixelButton", submenu_card_selected)
+	_apply_button_role(theme, &"HudActionButton", &"PixelButton", secondary)
 	for type_name: StringName in [&"PixelButton", &"PixelButtonPrimary", &"PixelButtonDanger", &"GameCard", &"SubmenuBack", &"DifficultyCard", &"DifficultyCardSelected"]:
 		theme.set_font(&"font", type_name, hud_font)
 		theme.set_font_size(&"font_size", type_name, 16)
 		theme.set_constant(&"outline_size", type_name, 0)
+	var action_font: FontVariation = FontVariation.new()
+	if hud_font != null:
+		action_font.base_font = hud_font
+	action_font.variation_embolden = 0.9
+	theme.set_font(&"font", &"HudActionButton", action_font)
+	theme.set_font_size(&"font_size", &"HudActionButton", 16)
+	theme.set_constant(&"outline_size", &"HudActionButton", 1)
+	theme.set_color(&"font_outline_color", &"HudActionButton", dark_ink)
 
 func _set_label(theme: Theme, type_name: StringName, font: Font, size: int, color: Color, outline: Color, outline_size: int) -> void:
 	theme.set_type_variation(type_name, &"Label")
@@ -463,8 +596,7 @@ func _set_label(theme: Theme, type_name: StringName, font: Font, size: int, colo
 func _setup_labels(theme: Theme, ui_font: Font, bold_font: Font, display_font: Font, hud_font: Font) -> void:
 	var dark_ink: Color = _c(&"text_dark")
 	var ink: Color = _c(&"tinta")
-	var cream: Color = _c(&"ws_crema")
-	var cyan: Color = _c(&"ws_cian_titulo")
+	var warm_ink: Color = _c(&"ws_madera_borde", &"word_search")
 	var shadow: Color = _c(&"ws_madera_sombra")
 	_set_label(theme, &"ScreenTitle", display_font, 18, dark_ink, shadow, 0)
 	_set_label(theme, &"MenuTitle", display_font, 15, dark_ink, shadow, 0)
@@ -474,9 +606,24 @@ func _setup_labels(theme: Theme, ui_font: Font, bold_font: Font, display_font: F
 	_set_label(theme, &"CardHint", hud_font, 14, ink, shadow, 0)
 	_set_label(theme, &"MenuCardTitle", bold_font, 18, _c(&"ws_submenu_texto_claro", &"word_search"), shadow, 0)
 	_set_label(theme, &"MenuCardHint", hud_font, 14, _c(&"ws_submenu_texto_claro", &"word_search"), shadow, 0)
-	_set_label(theme, &"HudTitle", display_font, 14, dark_ink, shadow, 0)
-	_set_label(theme, &"HudSubtitle", hud_font, 14, dark_ink, shadow, 0)
-	_set_label(theme, &"HudMetric", hud_font, 16, dark_ink, shadow, 0)
+	var title_font: FontVariation = FontVariation.new()
+	if display_font != null:
+		title_font.base_font = display_font
+	title_font.variation_embolden = 1.0
+	var subtitle_font: FontVariation = FontVariation.new()
+	if hud_font != null:
+		subtitle_font.base_font = hud_font
+	subtitle_font.variation_embolden = 0.9
+	var timer_label_font: FontVariation = FontVariation.new()
+	if hud_font != null:
+		timer_label_font.base_font = hud_font
+	timer_label_font.variation_embolden = 0.8
+	_set_label(theme, &"HudTitle", title_font, 16, ink, shadow, 0)
+	_set_label(theme, &"HudSubtitle", subtitle_font, 20, warm_ink, shadow, 0)
+	_set_label(theme, &"HudTimerLabel", timer_label_font, 14, warm_ink, shadow, 0)
+	_set_label(theme, &"HudMetric", hud_font, 20, warm_ink, shadow, 0)
+	_set_label(theme, &"HudCounter", hud_font, 16, warm_ink, shadow, 0)
+	_set_label(theme, &"HudMetricLabel", hud_font, 14, warm_ink, shadow, 0)
 	_set_label(theme, &"ModalTitle", display_font, 16, dark_ink, shadow, 0)
 	_set_label(theme, &"ModalMessage", ui_font, 18, dark_ink, shadow, 0)
 	_set_label(theme, &"ModalMetric", hud_font, 20, dark_ink, shadow, 0)
@@ -500,7 +647,19 @@ func _setup_panels(theme: Theme) -> void:
 	theme.set_stylebox(&"background", &"BootProgress", make_box(&"ws_crema_suave", &"ws_madera_borde", 2, RADIUS, false))
 	theme.set_stylebox(&"fill", &"BootProgress", make_box(&"ws_acento", &"ws_encontrado_borde", 2, RADIUS, false))
 	theme.set_type_variation(&"TopHud", &"PanelContainer")
-	theme.set_stylebox(&"panel", &"TopHud", title_panel(&"word_search"))
+	theme.set_stylebox(&"panel", &"TopHud", empty_box())
+	theme.set_type_variation(&"TopHudCard", &"PanelContainer")
+	theme.set_stylebox(&"panel", &"TopHudCard", title_panel(&"word_search"))
+	theme.set_type_variation(&"HudTitleBand", &"PanelContainer")
+	theme.set_stylebox(&"panel", &"HudTitleBand", hud_title_band())
+	theme.set_type_variation(&"HudSubtitleBand", &"PanelContainer")
+	theme.set_stylebox(&"panel", &"HudSubtitleBand", subtitle_panel(&"word_search"))
+	theme.set_type_variation(&"HudTimerBox", &"PanelContainer")
+	theme.set_stylebox(&"panel", &"HudTimerBox", hud_timer_box())
+	theme.set_type_variation(&"HudMetricBadge", &"PanelContainer")
+	theme.set_stylebox(&"panel", &"HudMetricBadge", hud_metric_badge())
+	theme.set_type_variation(&"ConfirmCard", &"PanelContainer")
+	theme.set_stylebox(&"panel", &"ConfirmCard", confirm_card())
 	theme.set_type_variation(&"ResultModal", &"PanelContainer")
 	theme.set_stylebox(&"panel", &"ResultModal", modal_card())
 	theme.set_type_variation(&"ResultBackdrop", &"Panel")
@@ -535,29 +694,52 @@ func _setup_cells(theme: Theme, cell_font: Font) -> void:
 		theme.set_stylebox(state, &"PixelCell", cell_state_style(state))
 	theme.set_stylebox(&"hover_pressed", &"PixelCell", cell_state_style(&"pressed"))
 
+static func cell_corner_radius(width: int, height: int) -> int:
+	# One pixel tighter than the generic 6 px pixel frame clamp.
+	return clampi(mini(width, height) / 5 - 1, 2, CELL_CORNER_RADIUS)
+
+
+static func cell_lip_token(state: StringName) -> StringName:
+	match state:
+		&"selected":
+			return &"trazo"
+		&"found":
+			return &"ws_encontrado_borde"
+		&"hint":
+			return &"pista_borde"
+		&"disabled":
+			return &"ws_crema_borde"
+		&"invalid":
+			return &"ws_madera_sombra"
+		_:
+			return &"ws_madera_borde"
+
+
 static func cell_state_style(state: StringName) -> StyleBoxFlat:
 	var fill_token: StringName = &"ws_celda"
-	var border_token: StringName = &"ws_madera_borde"
-	var width: int = BORDER_WIDTH
 	match state:
-		&"pressed":
+		&"pressed", &"invalid":
 			fill_token = &"ws_celda_aviso"
-			border_token = &"ws_madera_borde"
-		&"selected", &"found":
+		&"selected":
+			fill_token = &"celda_seleccion"
+		&"found":
 			fill_token = &"ws_acento"
-			border_token = &"ws_encontrado_borde"
 		&"hint":
 			fill_token = &"pista_acento"
-			border_token = &"pista_borde"
-			width = 3
 		&"hover":
 			fill_token = &"ws_crema_suave"
-			width = 3
 		&"disabled":
 			fill_token = &"ws_crema_borde"
-			width = 1
-	var box: StyleBoxFlat = make_box(fill_token, border_token, width, RADIUS, false, &"word_search")
+	var lip_token: StringName = cell_lip_token(state)
+	var box: StyleBoxFlat = make_box(fill_token, lip_token, 0, RADIUS, false, &"word_search")
 	box.anti_aliasing = false
 	box.corner_detail = 0
-	box.set_meta(&"non_color_cue", StringName("thicker_border") if state == &"hint" or state == &"hover" else StringName("relief"))
+	box.border_width_left = 0
+	box.border_width_top = 0
+	box.border_width_right = 2
+	box.border_width_bottom = 2
+	box.shadow_size = 0
+	box.shadow_offset = Vector2.ZERO
+	box.set_meta(&"flat_cell", true)
+	box.set_meta(&"non_color_cue", StringName("flat_lip"))
 	return box

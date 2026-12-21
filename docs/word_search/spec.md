@@ -39,9 +39,12 @@ and minigame-specific save files.
   smooth or fractional curves).
   Selected/found states are solid (alpha 1.0)
   and always add a border-width or shape cue, never color alone.
-- Shared components: `TopHud` (`SOPA DE LETRAS`, difficulty/level, timer,
-  `X/Y Palabras`, Back/Pause), `PixelButton` (≥ 56×56 targets) and
-  `ResultModal` (pause/victory/defeat).
+- Shared components: `TopHud` (detached borderless blue-slate title band
+  `SOPA DE LETRAS`, framed warm `PixelFrame` header, bold difficulty/level
+  band, white `HudTimerBox` with `TIEMPO`/timer and 80%-scale single-line
+  `X/Y Palabras`, icon-only 56×56 Back/Pause with Spanish accessible
+  names/descriptions), `PixelButton` (≥ 56×56 targets) and `ResultModal`
+  (pause/victory/defeat).
 
 ---
 
@@ -107,7 +110,8 @@ Rules:
 ### 4.4 Zoom and Footer
 
 - Zoom range `1.0×`–`2.5×` in `0.25` steps with `+` / `−` controls; new games
-  reset zoom to `1.0×`.
+  reset zoom to `1.0×`. The row shows `Zoom: N%` and disables `−` at 100% /
+  `+` at 250% with the shared disabled style and accessible labels.
 - The footer `RichTextLabel` lists pending words in draw order, followed by
   found words wrapped in strikethrough (`WS-Tachado`).
 
@@ -136,8 +140,10 @@ Rules:
 - The timer stops while paused because `WordSearchMain._process` checks
   `_paused`; the modal message shows remaining hints (`La partida está en pausa.
   Pistas: N/3`).
-- Abandoning a game via Back or pause-exit registers no win. Defeat/victory
-  modals are owned and shown by `GameHost`, not by `WordSearchMain`.
+- Abandoning a game via Back or pause-exit registers no win. Back/Reset with
+  progress (`found > 0` or elapsed > 0) show a Spanish confirmation with
+  `Cancelar`/`Continuar` focused first; Escape/Android back cancels. Defeat/
+  victory modals are owned and shown by `GameHost`, not by `WordSearchMain`.
 
 ---
 

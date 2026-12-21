@@ -29,7 +29,7 @@ func apply_minimum_size() -> void:
 
 func set_role(role: StringName) -> void:
 	button_role = role
-	if role == &"" or role == &"PixelButton":
+	if role == &"" or role == &"PixelButton" or role == &"secondary" or role == &"PixelButtonSecondary":
 		theme_type_variation = &"PixelButton"
 	elif role == &"primary" or role == &"PixelButtonPrimary":
 		theme_type_variation = &"PixelButtonPrimary"

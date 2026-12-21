@@ -8,79 +8,142 @@
 [node name="TopHud" type="PanelContainer"]
 size_flags_horizontal = 3
 theme_type_variation = &"TopHud"
+accessibility_name = "Encabezado"
 script = ExtResource("1_script")
 
 [node name="VBox" type="VBoxContainer" parent="."]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 8
 
-[node name="HeaderRow" type="HBoxContainer" parent="VBox"]
-layout_mode = 2
-theme_override_constants/separation = 6
-alignment = 1
-
-[node name="BtnBack" parent="VBox/HeaderRow" instance=ExtResource("2_button")]
+[node name="TitleBand" type="PanelContainer" parent="VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 0
-size_flags_vertical = 4
-custom_minimum_size = Vector2(56, 56)
-tooltip_text = "Atrás"
-icon = ExtResource("3_chevron_left")
-expand_icon = false
-icon_alignment = 1
-text = ""
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"HudTitleBand"
 
-[node name="Title" type="Label" parent="VBox/HeaderRow"]
+[node name="TitleMargin" type="MarginContainer" parent="VBox/TitleBand"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_right = 16
+
+[node name="Title" type="Label" parent="VBox/TitleBand/TitleMargin"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"HudTitle"
+accessibility_name = "SOPA DE LETRAS"
 text = "SOPA DE LETRAS"
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 3
+autowrap_mode = 0
 
-[node name="BtnPause" parent="VBox/HeaderRow" instance=ExtResource("2_button")]
+[node name="HeaderCard" type="PanelContainer" parent="VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 0
-size_flags_vertical = 4
-custom_minimum_size = Vector2(56, 56)
-tooltip_text = "Pausa"
-icon = ExtResource("4_pause")
-expand_icon = false
-icon_alignment = 1
-text = ""
+size_flags_horizontal = 3
+theme_type_variation = &"TopHudCard"
 
-[node name="Subtitle" type="Label" parent="VBox"]
+[node name="CardVBox" type="VBoxContainer" parent="VBox/HeaderCard"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="SubtitleBand" type="PanelContainer" parent="VBox/HeaderCard/CardVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"HudSubtitleBand"
+
+[node name="Subtitle" type="Label" parent="VBox/HeaderCard/CardVBox/SubtitleBand"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"HudSubtitle"
 text = "FÁCIL · NIVEL 1"
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 3
+autowrap_mode = 0
 
-[node name="TimeBox" type="PanelContainer" parent="VBox"]
+[node name="HeaderRow" type="HBoxContainer" parent="VBox/HeaderCard/CardVBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 0
+
+[node name="BtnBack" parent="VBox/HeaderCard/CardVBox/HeaderRow" instance=ExtResource("2_button")]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 4
-theme_type_variation = &"WarmBadge"
+size_flags_horizontal = 0
+size_flags_vertical = 4
+custom_minimum_size = Vector2(56, 56)
+button_role = &"HudActionButton"
+tooltip_text = "Atrás"
+accessibility_name = "Atrás"
+accessibility_description = "Volver a la pantalla anterior"
+icon = ExtResource("3_chevron_left")
+expand_icon = false
+icon_alignment = 1
+alignment = 1
+text = ""
 
-[node name="Metrics" type="HBoxContainer" parent="VBox/TimeBox"]
+[node name="TimeBox" type="PanelContainer" parent="VBox/HeaderCard/CardVBox/HeaderRow"]
+unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 12
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"HudTimerBox"
+
+[node name="Metrics" type="VBoxContainer" parent="VBox/HeaderCard/CardVBox/HeaderRow/TimeBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
 alignment = 1
 
-[node name="TimeLabel" type="Label" parent="VBox/TimeBox/Metrics"]
-unique_name_in_owner = true
+[node name="TimeRow" type="HBoxContainer" parent="VBox/HeaderCard/CardVBox/HeaderRow/TimeBox/Metrics"]
 layout_mode = 2
-theme_type_variation = &"HudMetric"
-text = "00:00"
+theme_override_constants/separation = 6
+alignment = 1
 
-[node name="CounterLabel" type="Label" parent="VBox/TimeBox/Metrics"]
+[node name="TimeName" type="Label" parent="VBox/HeaderCard/CardVBox/HeaderRow/TimeBox/Metrics/TimeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HudTimerLabel"
+text = "TIEMPO"
+vertical_alignment = 1
+autowrap_mode = 0
+
+[node name="TimeLabel" type="Label" parent="VBox/HeaderCard/CardVBox/HeaderRow/TimeBox/Metrics/TimeRow"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"HudMetric"
+accessibility_name = "Tiempo transcurrido"
+text = "00:00"
+vertical_alignment = 1
+autowrap_mode = 0
+
+[node name="CounterLabel" type="Label" parent="VBox/HeaderCard/CardVBox/HeaderRow/TimeBox/Metrics"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HudCounter"
+accessibility_name = "Palabras encontradas"
 text = "0/5 Palabras"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 0
+
+[node name="BtnPause" parent="VBox/HeaderCard/CardVBox/HeaderRow" instance=ExtResource("2_button")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+custom_minimum_size = Vector2(56, 56)
+button_role = &"HudActionButton"
+tooltip_text = "Pausa"
+accessibility_name = "Pausa"
+accessibility_description = "Pausar la partida"
+icon = ExtResource("4_pause")
+expand_icon = false
+icon_alignment = 1
+alignment = 1
+text = ""

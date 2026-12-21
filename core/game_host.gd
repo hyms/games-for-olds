@@ -114,11 +114,29 @@ func _show_pause_modal() -> void:
 	var message: String = "La partida está en pausa."
 	if minigame != null and minigame.has_method("get_pause_message"):
 		message = str(minigame.call("get_pause_message"))
+	var hints_left: int = MAX_HINTS
+	if minigame != null and minigame.has_method("get_hints_remaining"):
+		hints_left = int(minigame.call("get_hints_remaining"))
+	var hint_label: String = "Pista (%d)" % hints_left if hints_left > 0 else "Sin pistas"
+	if minigame != null and minigame.has_method("get_hint_label"):
+		hint_label = str(minigame.call("get_hint_label"))
+	var hint_description: String = (
+		"Resalta una palabra pendiente durante 3 segundos. Quedan %d pistas." % hints_left
+		if hints_left > 0
+		else "No quedan pistas."
+	)
 	result_modal.call("setup", "pause", {
 		"title": "PAUSA",
 		"message": message,
 		"actions": [
 			{"id": "resume", "label": "Continuar", "role": "primary"},
+			{
+				"id": "hint",
+				"label": hint_label,
+				"role": "secondary",
+				"disabled": hints_left <= 0,
+				"accessibility_description": hint_description,
+			},
 			{"id": "restart", "label": "Reiniciar partida", "role": "secondary"},
 			{"id": "exit", "label": "Salir al menú principal", "role": "danger"},
 		],
@@ -139,6 +157,11 @@ func _resume_pause() -> void:
 func _on_modal_action(action_id: String) -> void:
 	if action_id == "resume":
 		_resume_pause()
+	elif action_id == "hint":
+		if is_paused:
+			_resume_pause()
+		if minigame != null and minigame.has_method("use_hint"):
+			minigame.call("use_hint")
 	elif action_id == "restart" or action_id == "retry":
 		if is_paused:
 			_resume_pause()

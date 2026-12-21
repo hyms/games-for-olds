@@ -1,11 +1,9 @@
-[gd_scene load_steps=7 format=3 uid="uid://wordsearchmain001"]
+[gd_scene load_steps=5 format=3 uid="uid://wordsearchmain001"]
 
 [ext_resource type="Script" path="res://minigames/word_search/WordSearchMain.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/ui/components/TopHud.tscn" id="2_hud"]
 [ext_resource type="Script" path="res://minigames/word_search/WordSearchBoard.gd" id="3_board"]
 [ext_resource type="PackedScene" path="res://scenes/ui/components/PixelButton.tscn" id="4_button"]
-[ext_resource type="Texture2D" path="res://assets/icons/pixelarticons/lightbulb.png" id="5_lightbulb"]
-[ext_resource type="Texture2D" path="res://assets/icons/pixelarticons/reload.png" id="6_reload"]
 
 [node name="WordSearchMain" type="Control"]
 layout_mode = 3
@@ -34,7 +32,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 12
+theme_override_constants/margin_top = 32
 theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 12
 
@@ -78,30 +76,6 @@ text = ""
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="HintRow" type="HBoxContainer" parent="Margin/VBox/Controls"]
-layout_mode = 2
-theme_override_constants/separation = 8
-alignment = 1
-
-[node name="BtnHint" parent="Margin/VBox/Controls/HintRow" instance=ExtResource("4_button")]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-custom_minimum_size = Vector2(56, 56)
-icon = ExtResource("5_lightbulb")
-text = "Pista (3)"
-
-[node name="BtnReset" parent="Margin/VBox/Controls/HintRow" instance=ExtResource("4_button")]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 0
-custom_minimum_size = Vector2(56, 56)
-tooltip_text = "Reiniciar partida"
-icon = ExtResource("6_reload")
-expand_icon = false
-icon_alignment = 1
-text = ""
-
 [node name="ZoomRow" type="HBoxContainer" parent="Margin/VBox/Controls"]
 layout_mode = 2
 theme_override_constants/separation = 8
@@ -110,15 +84,118 @@ alignment = 1
 [node name="BtnZoomOut" parent="Margin/VBox/Controls/ZoomRow" instance=ExtResource("4_button")]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
+size_flags_horizontal = 0
 custom_minimum_size = Vector2(56, 56)
-tooltip_text = "Reducir zoom"
+tooltip_text = "Reducir zoom (mínimo 100%)"
+accessibility_name = "Reducir zoom"
 text = "−"
+
+[node name="ZoomReadout" type="PanelContainer" parent="Margin/VBox/Controls/ZoomRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"HudMetricBadge"
+
+[node name="ZoomLabel" type="Label" parent="Margin/VBox/Controls/ZoomRow/ZoomReadout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HudMetric"
+accessibility_name = "Zoom actual: 100%"
+accessibility_live = 1
+text = "Zoom: 100%"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 0
 
 [node name="BtnZoomIn" parent="Margin/VBox/Controls/ZoomRow" instance=ExtResource("4_button")]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
+size_flags_horizontal = 0
 custom_minimum_size = Vector2(56, 56)
-tooltip_text = "Ampliar zoom"
+tooltip_text = "Ampliar zoom (máximo 250%)"
+accessibility_name = "Ampliar zoom"
 text = "+"
+
+[node name="ConfirmOverlay" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+z_index = 90
+mouse_filter = 0
+accessibility_name = "Confirmación"
+
+[node name="Backdrop" type="Panel" parent="ConfirmOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"ResultBackdrop"
+
+[node name="Center" type="CenterContainer" parent="ConfirmOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Card" type="PanelContainer" parent="ConfirmOverlay/Center"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_type_variation = &"ConfirmCard"
+accessibility_name = "Confirmación"
+
+[node name="VBox" type="VBoxContainer" parent="ConfirmOverlay/Center/Card"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ConfirmTitle" type="Label" parent="ConfirmOverlay/Center/Card/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"CardTitle"
+text = "¿REINICIAR PARTIDA?"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ConfirmMessage" type="Label" parent="ConfirmOverlay/Center/Card/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ScreenSubtitle"
+text = "Se borrarán el tiempo, las pistas y las palabras encontradas."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ConfirmActions" type="VBoxContainer" parent="ConfirmOverlay/Center/Card/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="BtnConfirmCancel" parent="ConfirmOverlay/Center/Card/VBox/ConfirmActions" instance=ExtResource("4_button")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+button_role = &"primary"
+tooltip_text = "Cancelar"
+accessibility_name = "Cancelar"
+text = "Cancelar"
+
+[node name="BtnConfirmAccept" parent="ConfirmOverlay/Center/Card/VBox/ConfirmActions" instance=ExtResource("4_button")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+button_role = &"danger"
+tooltip_text = "Reiniciar partida"
+accessibility_name = "Reiniciar partida"
+text = "Reiniciar"

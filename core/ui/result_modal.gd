@@ -30,6 +30,11 @@ func _ready() -> void:
 
 func setup(mode: String, data: Dictionary = {}) -> void:
 	current_mode = mode
+	# Keep the modal last among siblings so pointer picking reaches its buttons
+	# even when the minigame was added after the modal node.
+	var parent_node: Node = get_parent()
+	if parent_node != null and get_index() != parent_node.get_child_count() - 1:
+		parent_node.move_child(self, parent_node.get_child_count() - 1)
 	_clear_actions()
 	var defaults: Dictionary = _defaults_for(mode)
 	var title_text: String = str(data.get("title", defaults.get("title", "")))
@@ -53,7 +58,7 @@ func setup(mode: String, data: Dictionary = {}) -> void:
 		if action_value is Dictionary:
 			var action: Dictionary = action_value as Dictionary
 			var button: Button = _make_action_button(action)
-			if first_button == null:
+			if first_button == null and not button.disabled:
 				first_button = button
 	visible = true
 	if first_button != null:
@@ -62,6 +67,14 @@ func setup(mode: String, data: Dictionary = {}) -> void:
 
 func close_modal() -> void:
 	visible = false
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible:
+		return
+	if event.is_action_pressed("ui_cancel") and current_mode == MODE_PAUSE:
+		_on_action_pressed("resume")
+		get_viewport().set_input_as_handled()
 
 
 func _clear_actions() -> void:
@@ -81,6 +94,13 @@ func _make_action_button(action: Dictionary) -> Button:
 	var role: StringName = StringName(str(action.get("role", "secondary")))
 	if button.has_method("set_role"):
 		button.call("set_role", role)
+	var label_text: String = str(action.get("label", "Continuar"))
+	var accessibility_name: String = str(action.get("accessibility_name", label_text))
+	button.accessibility_name = accessibility_name
+	button.tooltip_text = str(action.get("tooltip", label_text))
+	if action.has("accessibility_description"):
+		button.accessibility_description = str(action.get("accessibility_description", ""))
+	button.disabled = bool(action.get("disabled", false))
 	var action_id: String = str(action.get("id", "continue"))
 	button.pressed.connect(_on_action_pressed.bind(action_id))
 	actions_box.add_child(button)
